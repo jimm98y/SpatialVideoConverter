@@ -1,0 +1,14 @@
+<Project>
+	<PropertyGroup>
+		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+		<Nullable>disable</Nullable>
+		<Authors>Lukas Volf</Authors>
+		<Copyright>MIT</Copyright>
+		<PackageProjectUrl>https://github.com/jimm98y/SpatialVideoConverter</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/jimm98y/SpatialVideoConverter</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<NeutralLanguage>en-US</NeutralLanguage>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<Description>Converts Apple spatial video (MV-HEVC) to and from per-eye and side by side video, on Windows.</Description>
+	</PropertyGroup>
+</Project>

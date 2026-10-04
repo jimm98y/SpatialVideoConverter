@@ -9,19 +9,14 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SharpMediaFoundationInterop\SharpMediaFoundationInterop.csproj" />
-  </ItemGroup>
-
   <!--
-    MV-HEVC parsing needs SharpH265 fixes that are not in the published SharpMP4 0.3.0
-    package yet, so this references the local SharpMP4 working tree and expects it checked
-    out next to this repository. That is also why the project is deliberately left out of
-    SharpMediaFoundationInterop.sln: adding it drags those out-of-repo paths into the
-    solution. Switch these to <PackageReference Include="SharpMP4" ... /> once a package
-    carrying the fixes ships, then add it to the solution.
+    Both libraries are referenced as working trees checked out next to this repository, as
+    neither published package has what this needs yet: SharpMediaFoundationInterop 0.3.1 has
+    no ICodecAPI support, and SharpMP4 0.3.0 lacks the SharpH265 fixes MV-HEVC parsing needs.
+    Switch these to <PackageReference /> once packages carrying them ship.
   -->
   <ItemGroup>
+    <ProjectReference Include="..\..\..\SharpMediaFoundationInterop\src\SharpMediaFoundationInterop\SharpMediaFoundationInterop.csproj" />
     <ProjectReference Include="..\..\..\SharpMP4\src\SharpH265\SharpH265.csproj" />
     <ProjectReference Include="..\..\..\SharpMP4\src\SharpMP4\SharpMP4.csproj" />
     <ProjectReference Include="..\..\..\SharpMP4\src\SharpISOBMFF\SharpISOBMFF.csproj" />
