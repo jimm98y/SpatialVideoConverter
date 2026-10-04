@@ -680,6 +680,9 @@ namespace SharpSpatialVideo
             var payload = source.Payload;
             stream.WriteBytes(payload.Array, payload.Offset, payload.Count);
 
+            // Slice data ending in a cabac_zero_word needs the 0x03 after it that its reading dropped.
+            stream.EndNalUnit();
+
             return new ArraySegment<byte>(_rewritten.GetBuffer(), 0, (int)_rewritten.Length);
         }
 
