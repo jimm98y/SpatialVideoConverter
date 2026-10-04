@@ -78,7 +78,7 @@ namespace SharpSpatialVideo
                 // of it. The track holds one back until it sees the next one start, which would put
                 // it a sample behind the timing worked out here; flushing keeps the two together. It
                 // also takes the parameter sets out into the sample entry as it goes.
-                foreach (var nalu in muxTrack.ParseSample(new MemoryStream(encoded, 0, length)))
+                foreach (var nalu in muxTrack.ParseAnnexB(encoded, 0, length))
                     muxTrack.ProcessSample(nalu.Array, nalu.Offset, nalu.Count, out _, out _);
 
                 muxTrack.ProcessSample(null, out var accessUnit, out bool isRandomAccessPoint);

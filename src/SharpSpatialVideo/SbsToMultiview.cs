@@ -369,13 +369,13 @@ namespace SharpSpatialVideo
 
             /// <summary>
             /// Turns one buffer of the encoder's output into an access unit and spools it. The
-            /// buffer is read where it lies - a stream over it copies nothing - and holds exactly
-            /// one access unit, so it is fed and then flushed: the track otherwise keeps one until
-            /// it sees the next one start.
+            /// buffer is read where it lies, nothing copied, and holds exactly one access unit, so
+            /// it is fed and then flushed: the track otherwise keeps one until it sees the next one
+            /// start.
             /// </summary>
             private void Collect(byte[] buffer, int length)
             {
-                foreach (var nalu in _track.ParseSample(new MemoryStream(buffer, 0, length)))
+                foreach (var nalu in _track.ParseAnnexB(buffer, 0, length))
                     _track.ProcessSample(nalu.Array, nalu.Offset, nalu.Count, out _, out _);
 
                 _track.ProcessSample(null, out var accessUnit, out _);
