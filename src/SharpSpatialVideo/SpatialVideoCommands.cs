@@ -1,0 +1,206 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace SharpSpatialVideo
+{
+    /// <summary>What a command did, line by line, and how it ended: 0 done, 2 nothing written.</summary>
+    public sealed class CommandResult
+    {
+        public List<string> Lines { get; } = new List<string>();
+        public int ExitCode { get; set; }
+
+        public override string ToString() => string.Join(Environment.NewLine, Lines);
+    }
+
+    /// <summary>How <see cref="SpatialVideoCommands.Sbs"/> encodes.</summary>
+    public sealed class SbsOptions
+    {
+        public uint Bitrate { get; set; } = 30_000_000;
+
+        /// <summary>The most frames converted: all of them by default.</summary>
+        public int Frames { get; set; } = int.MaxValue;
+
+        /// <summary>The rate control - see <see cref="EncoderRateControl"/>; null for the converter's own.</summary>
+        public string RateControl { get; set; }
+    }
+
+    /// <summary>How <see cref="SpatialVideoCommands.Sbs2Mv"/> decodes and encodes.</summary>
+    public sealed class Sbs2MvOptions
+    {
+        public uint Bitrate { get; set; } = 40_000_000;
+
+        /// <summary>The most frames converted: all of them by default.</summary>
+        public int Frames { get; set; } = int.MaxValue;
+
+        /// <summary>The rate control - see <see cref="EncoderRateControl"/>; null for the converter's own.</summary>
+        public string RateControl { get; set; }
+
+        /// <summary>The encoders' worker threads; 0 for theirs.</summary>
+        public uint EncoderThreads { get; set; }
+
+        /// <summary>The decoder's worker threads; 0 for its.</summary>
+        public uint DecoderThreads { get; set; }
+
+        /// <summary>A spatial video to take how the stereo pair is described from; null for the built in one.</summary>
+        public string TemplatePath { get; set; }
+
+        /// <summary>Writes each view's coded stream out beside the result as well.</summary>
+        public bool DumpViews { get; set; }
+
+        /// <summary>Reports the memory the conversion took.</summary>
+        public bool ReportMemory { get; set; }
+    }
+
+    /// <summary>
+    /// Converts Apple spatial video (MV-HEVC) to and from the two shapes an ordinary tool can
+    /// handle: one file per eye, or one file with the eyes side by side.
+    ///
+    ///   split    spatial video out to one file per eye, without decoding a single picture
+    ///   mvmux    the two eyes back into spatial video, equally untouched
+    ///   sbs      spatial video out to a side by side file, which has to be re-encoded
+    ///   sbs2mv   a side by side file back into spatial video, likewise
+    ///
+    /// The lossless pair is exact: what comes back out of mvmux is what went into split, byte for
+    /// byte. The side by side pair is not, and cannot be - the two eyes share one picture there,
+    /// so both directions decode and encode. The command line and the GUI both run these.
+    /// </summary>
+    public static class SpatialVideoCommands
+    {
+        /// <summary>
+        /// Which eye the MV-HEVC base layer carries. Measured from the disparity between the
+        /// decoded views rather than taken from the file: a feature sits further right in the left
+        /// eye, and in Apple's footage it sits further right in the dependent view. The stri box
+        /// claims otherwise, and split reports both so they can be compared.
+        /// </summary>
+        public const bool BaseLayerIsLeftEye = false;
+
+        /// <summary>Where split writes by default: beside the spatial video.</summary>
+        public static string DefaultSplitFolder(string path) => Path.GetDirectoryName(Path.GetFullPath(path));
+
+        /// <summary>Where sbs writes by default: beside the spatial video, as name_sbs.mp4.</summary>
+        public static string DefaultSbsPath(string path) =>
+            Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFileNameWithoutExtension(path) + "_sbs.mp4");
+
+        /// <summary>
+        /// Makes the folder an output goes in, if it is not there. The file is only opened once the
+        /// work is under way, and a long conversion should not fall over for want of a folder.
+        /// </summary>
+        private static void CreateFolderOf(string outputPath)
+        {
+            string directory = Path.GetDirectoryName(Path.GetFullPath(outputPath));
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+        }
+
+        /// <summary>
+        /// What the stereo pair is described with: built in, unless a spatial video is named to take
+        /// it from instead - say one from a camera that writes it differently. See
+        /// <see cref="MultiviewTemplate"/>.
+        /// </summary>
+        private static List<byte[]> Template(string templatePath) =>
+            templatePath == null ? null : MultiviewTemplate.ParameterSets(templatePath);
+
+        /// <summary>One MP4 per eye, without decoding - see <see cref="EyeSplitter"/>.</summary>
+        public static CommandResult Split(string path, string outDir = null)
+        {
+            var report = new CommandResult();
+            outDir ??= DefaultSplitFolder(path);
+
+            var result = EyeSplitter.Write(path, outDir, BaseLayerIsLeftEye);
+
+            report.Lines.Add($"  stri box: {EyeSplitter.StereoViewInfo(MvHevcReader.Read(path, loadSamples: false))}");
+            report.Lines.Add($"  base layer treated as the {result.BaseEye} eye, dependent as the {result.DependentEye}");
+            report.Lines.Add($"  wrote {result.BasePath} ({result.BasePictures} pictures, base view verbatim)");
+            report.Lines.Add($"  wrote {result.DependentPath} ({result.DependentPictures} pictures, " +
+                $"{result.DependentPictures - result.BasePictures} of them reference-only)");
+            return report;
+        }
+
+        /// <summary>
+        /// The reverse of split: one ordinary HEVC file per eye in, one spatial video out, without
+        /// touching a pixel.
+        /// </summary>
+        public static CommandResult MvMux(string leftPath, string rightPath, string outputPath, string templatePath = null)
+        {
+            var report = new CommandResult();
+            CreateFolderOf(outputPath);
+
+            // A pair that came from the split carries what the split had to rewrite, and goes back
+            // together exactly. Any other pair - two eyes out of an editor, say - is built into a
+            // new spatial video instead.
+            string basePath = BaseLayerIsLeftEye ? leftPath : rightPath;
+            string dependentPath = BaseLayerIsLeftEye ? rightPath : leftPath;
+            bool fromSplit = SpatialVideoRebuilder.CanRebuild(dependentPath);
+
+            var result = fromSplit
+                ? SpatialVideoRebuilder.Write(basePath, dependentPath, outputPath, new StereoMetadata())
+                : LeftRightTranscoder.Write(leftPath, rightPath, outputPath, new StereoMetadata(), Template(templatePath));
+
+            report.Lines.Add(fromSplit
+                ? "  put back from what the split carried, so this is the file it was split from"
+                : "  built from two single view files");
+
+            report.Lines.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
+                $"{result.Bytes / (1024 * 1024)} MB");
+            return report;
+        }
+
+        /// <summary>Decodes both views, composes them side by side and re-encodes to one MP4.</summary>
+        public static CommandResult Sbs(string path, string outPath = null, SbsOptions options = null)
+        {
+            var report = new CommandResult();
+            options ??= new SbsOptions();
+            outPath ??= DefaultSbsPath(path);
+
+            // Only the index is read: the rewriter reads each picture out of the file as it is
+            // decoded, so a recording of any length costs the same.
+            var track = MvHevcReader.Read(path, loadSamples: false);
+            using var rewriter = new SingleLayerRewriter(track);
+            rewriter.Plan();
+
+            var converter = new SbsConverter(track, rewriter);
+            if (options.RateControl != null)
+                converter.RateControl = options.RateControl;
+            CreateFolderOf(outPath);
+            converter.Convert(outPath, options.Bitrate, BaseLayerIsLeftEye, options.Frames);
+
+            report.Lines.Add($"  wrote {outPath}: {converter.FramesWritten} frames at " +
+                $"{track.DisplayWidth * 2}x{track.DisplayHeight}, rate control {converter.RateControl}, " +
+                $"{converter.AudioSamplesWritten} audio samples");
+            report.ExitCode = converter.FramesWritten > 0 ? 0 : 2;
+            return report;
+        }
+
+        /// <summary>
+        /// Side by side in, spatial video out, with the two views coded independently.
+        /// </summary>
+        public static CommandResult Sbs2Mv(string sourcePath, string stem, Sbs2MvOptions options = null)
+        {
+            var report = new CommandResult();
+            options ??= new Sbs2MvOptions();
+            CreateFolderOf(stem);
+
+            var converter = new SbsToMultiview(Template(options.TemplatePath))
+            {
+                DumpViews = options.DumpViews,
+                ReportMemory = options.ReportMemory,
+            };
+            if (options.EncoderThreads > 0)
+                converter.EncoderThreads = options.EncoderThreads;
+            if (options.DecoderThreads > 0)
+                converter.DecoderThreads = options.DecoderThreads;
+            if (options.RateControl != null)
+                converter.RateControl = options.RateControl;
+
+            var results = converter.Write(sourcePath, stem, options.Bitrate, options.Frames);
+
+            foreach (var result in results)
+                report.Lines.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
+                    $"{result.Bytes / (1024 * 1024)} MB " +
+                    $"(base {result.BaseBytes / 1024} KB, dependent {result.DependentBytes / 1024} KB, " +
+                    $"dependent is {100.0 * result.DependentBytes / Math.Max(1, result.BaseBytes):F0}% of base)");
+            return report;
+        }
+    }
+}
