@@ -14,6 +14,9 @@ shapes ordinary tools can handle, on Windows:
 byte for byte. The side by side pair cannot be exact, because the two eyes share one picture
 there, so both directions decode and encode, through Media Foundation.
 
+[How it works](HOW-IT-WORKS.md) explains what each command does to the video, and what the GUI does to
+play it.
+
 ```
 SpatialVideoConverterCLI split  <spatial.mov> [outDir]
 SpatialVideoConverterCLI mvmux  <left.mp4> <right.mp4> <out.mov> [template=spatial.MOV]
