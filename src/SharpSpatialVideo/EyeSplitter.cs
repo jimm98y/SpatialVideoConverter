@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SharpMP4.Builders;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -70,6 +71,11 @@ namespace SharpSpatialVideo
 
             byte[] readBuffer = null;
 
+            // Each picture shown when the source shows its access unit, and lasting as long: of the source's own sample
+            // table, not of the picture order count, whose steps are equal where the source's frames need not be.
+            var times = track.SampleTimes;
+            bool timed = times.Count >= track.SamplePositions.Count;
+
             IEnumerable<MuxPicture> BasePictures()
             {
                 foreach (var picture in basePlan)
@@ -79,16 +85,21 @@ namespace SharpSpatialVideo
                         Nalu = MvHevcReader.ReadNalu(source, picture.SourceOffset, picture.SourceLength, ref readBuffer),
                         Poc = picture.SourcePoc,
                         IsRandomAccessPoint = picture.SourceIsIrap,
-                        Duration = (int)picture.AccessUnitDuration,
+                        Duration = timed ? (int)times[picture.AccessUnitIndex].Duration : (int)picture.AccessUnitDuration,
+                        CompositionTime = timed ? times[picture.AccessUnitIndex].Pts : null,
                     };
                 }
             }
 
             result.BasePath = Path.Combine(outputDirectory, $"{stem}_{result.BaseEye}.mp4");
             var baseParameterSets = rewriter.BuildBaseViewParameterSets(track.BaseParameterSets);
+
+            // The base view's samples are the source's, one for one, so its timing is the source's as the source writes
+            // it: Apple's negative composition offsets as they are, in a version 0 'ctts'.
             EyeMuxer.Write(result.BasePath, baseParameterSets, BasePictures(), track.Timescale, framePeriod,
                 track, basePlan.Count > 0 ? basePlan.Min(p => p.SourcePoc) : 0,
-                basePlan.Count > 0 ? (int)basePlan[0].AccessUnitDuration : 1);
+                basePlan.Count > 0 ? (int)basePlan[0].AccessUnitDuration : 1,
+                NegativeCompositionOffsets.AsApple);
 
             // The dependent view: the whole rewritten stream, on a timescale PocScale times finer
             // so the picture order count slots of an access unit - one a view - each land on a
@@ -113,16 +124,26 @@ namespace SharpSpatialVideo
             // again - see RoundTripSei. It is worked out from the plan, before any picture is read.
             var carried = WhatWasRewritten(path, rewriter);
 
+            // On the finer timescale, the dependent picture is shown when the source shows its access unit, and the base
+            // picture - decoded only to be predicted from, and not shown - half a frame after it. Not before, where the
+            // picture order counts have it: the first would be timed before the presentation starts, which ffmpeg
+            // takes as cause to time the pictures around it otherwise. The offsets are written as they are, as Apple
+            // writes them, so a reader that does not honour edit lists - Windows' - shows each picture at the source's
+            // own time too.
             IEnumerable<MuxPicture> DependentPictures()
             {
                 foreach (var picture in dependentPlan)
                 {
+                    long accessUnitDuration = timed ? times[picture.AccessUnitIndex].Duration : framePeriod;
                     var muxPicture = new MuxPicture
                     {
                         Nalu = rewriter.RewriteSlice(picture),
                         Poc = picture.Poc,
                         IsRandomAccessPoint = picture.OutputNalType >= 16 && picture.OutputNalType <= 23,
-                        Duration = dependentPeriod / picturesPerAccessUnit[picture.AccessUnitIndex],
+                        Duration = (int)(accessUnitDuration * SingleLayerRewriter.PocScale / picturesPerAccessUnit[picture.AccessUnitIndex]),
+                        CompositionTime = timed
+                            ? times[picture.AccessUnitIndex].Pts * SingleLayerRewriter.PocScale + (picture.View == 1 ? 0 : accessUnitDuration)
+                            : null,
                     };
 
                     if (carried.TryGetValue(picture.DecodeIndex, out var prefix))
@@ -137,7 +158,8 @@ namespace SharpSpatialVideo
             EyeMuxer.Write(result.DependentPath, parameterSets, DependentPictures(),
                 track.Timescale * (uint)SingleLayerRewriter.PocScale, framePeriod, track,
                 dependentPlan.Count > 0 ? dependentPlan.Min(p => p.Poc) : 0,
-                dependentPeriod);
+                dependentPeriod,
+                NegativeCompositionOffsets.AsApple);
 
             return result;
         }

@@ -94,6 +94,72 @@ public class ConversionTests
     }
 
     /// <summary>
+    /// Each eye's file shows its pictures when the original shows that view's: of the original's own
+    /// sample table, not of the picture order count - whose steps are equal where a recording's
+    /// frames need not be - and with Apple's negative composition offsets as they are, so that a
+    /// player that does not honour edit lists, as Windows' does not, is not a few frames late.
+    /// </summary>
+    [TestMethod]
+    public void SplitShowsEachPictureWhenTheOriginalDoes()
+    {
+        var split = EyeSplitter.Write(_sample, Path.Combine(_work, "timing"), BaseLayerIsLeftEye);
+
+        foreach (var (path, viewId) in new[] { (split.BasePath, 0), (split.DependentPath, 1) })
+        {
+            var expected = Ffmpeg.FrameTimes(_sample, viewId);
+            var actual = Ffmpeg.FrameTimes(path);
+            Assert.AreEqual(expected.Count, actual.Count, $"{Path.GetFileName(path)}: frames shown");
+            int differing = Enumerable.Range(0, expected.Count).Count(i => Math.Abs(expected[i] - actual[i]) > 1e-6);
+            Assert.AreEqual(0, differing, $"{Path.GetFileName(path)}: frames shown at another time than view {viewId}'s");
+        }
+    }
+
+    /// <summary>
+    /// The sample's eyes are where its SEI puts them: the right eye in the base layer, as Apple
+    /// writes it - see <see cref="EyeOrder"/>.
+    /// </summary>
+    [TestMethod]
+    public void TheSampleSaysItsBaseLayerIsTheRightEye()
+    {
+        var eyes = EyeOrder.Of(MvHevcReader.Read(_sample, loadSamples: false));
+
+        Assert.AreEqual(EyeOrderSource.Sei, eyes.Source, eyes.Detail);
+        Assert.AreEqual(BaseLayerIsLeftEye, eyes.BaseLayerIsLeftEye, eyes.Detail);
+    }
+
+    /// <summary>
+    /// Built with a template whose SEI puts the left eye first, the left eye goes in the base
+    /// layer and the file says so: each eye where the eye mapping it carries says it is.
+    /// </summary>
+    [TestMethod]
+    public void MuxingWithATemplateThatPutsTheLeftEyeFirst()
+    {
+        string left = Path.Combine(_work, "left.mp4");
+        string right = Path.Combine(_work, "right.mp4");
+        string muxed = Path.Combine(_work, "muxed-left-first.mov");
+
+        Ffmpeg.EncodeView(_sample, BaseLayerIsLeftEye ? 0 : 1, left, Frames);
+        Ffmpeg.EncodeView(_sample, BaseLayerIsLeftEye ? 1 : 0, right, Frames);
+
+        var template = new List<byte[]>
+        {
+            MultiviewTemplate.ParameterSets()[0],
+            Convert.FromHexString(EyeOrderTests.LeftFirstSeiHex),
+        };
+        var result = LeftRightTranscoder.Write(left, right, muxed, new StereoMetadata(), template);
+        Assert.IsTrue(result.Eyes.BaseLayerIsLeftEye, result.Eyes.Detail);
+
+        var eyes = EyeOrder.Of(MvHevcReader.Read(muxed, loadSamples: false));
+        Assert.AreEqual(EyeOrderSource.Sei, eyes.Source, eyes.Detail);
+        Assert.IsTrue(eyes.BaseLayerIsLeftEye, eyes.Detail);
+
+        CollectionAssert.AreEqual(Ffmpeg.FrameHashes(left), Ffmpeg.FrameHashes(muxed, viewId: 0),
+            "view 0 differs from the left eye that went in");
+        CollectionAssert.AreEqual(Ffmpeg.FrameHashes(right), Ffmpeg.FrameHashes(muxed, viewId: 1),
+            "view 1 differs from the right eye that went in");
+    }
+
+    /// <summary>
     /// The same with every picture coded as several slices, as an encoder working in parallel
     /// writes them. Each slice is restamped into layer 1 on its own, so an access unit carries
     /// several, and none may be written over by the next.

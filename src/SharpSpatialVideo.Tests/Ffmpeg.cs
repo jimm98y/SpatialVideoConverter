@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 
 namespace SharpSpatialVideo.Tests;
@@ -67,6 +67,37 @@ internal static class Ffmpeg
             return File.ReadAllLines(output)
                 .Where(line => !line.StartsWith("#") && line.Length > 0)
                 .Select(line => line.Split(',').Last().Trim())
+                .ToList();
+        }
+        finally
+        {
+            if (File.Exists(output))
+                File.Delete(output);
+        }
+    }
+
+    /// <summary>
+    /// When each picture is shown, in seconds, as ffmpeg times it - its edit list applied, and of a
+    /// stream whose pictures are marked not to be output, those that are. Of one view where given.
+    /// </summary>
+    public static List<double> FrameTimes(string input, int? viewId = null)
+    {
+        string view = viewId.HasValue ? $"-view_ids {viewId} " : "";
+        string output = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.framemd5");
+
+        try
+        {
+            Run($"-y -v error {view}-i \"{input}\" -map 0:v:0 -fps_mode passthrough -enc_time_base demux -f framemd5 \"{output}\"");
+
+            // of the container's own time base - left to itself, framemd5 rounds to the frame rate's,
+            // and a recording's ticks are finer: "#tb 0: 1/600", then "stream, dts, pts, duration,
+            // size, hash" a frame
+            var lines = File.ReadAllLines(output);
+            var timeBase = lines.First(line => line.StartsWith("#tb 0:")).Substring(6).Trim().Split('/');
+            double tick = double.Parse(timeBase[0]) / double.Parse(timeBase[1]);
+            return lines
+                .Where(line => !line.StartsWith("#") && line.Length > 0)
+                .Select(line => long.Parse(line.Split(',')[2].Trim()) * tick)
                 .ToList();
         }
         finally
