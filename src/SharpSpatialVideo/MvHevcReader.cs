@@ -95,6 +95,13 @@ namespace SharpSpatialVideo
         /// </summary>
         public List<(long Offset, int Length)> SamplePositions { get; } = new List<(long, int)>();
 
+        /// <summary>
+        /// When each sample is decoded and shown, and how long it lasts, in the track's timescale, as its sample table
+        /// says: a composition offset Apple writes negative, in a version 0 'ctts', is read as such. What a file written
+        /// from the access units is timed by, to show each picture when the source does.
+        /// </summary>
+        public List<(long Dts, long Pts, long Duration)> SampleTimes { get; } = new List<(long, long, long)>();
+
 
         /// <summary>Raw byte of the stereo view information box (vexu/eyes/stri), or null.</summary>
         public byte? StereoViewInfo { get; set; }
@@ -198,7 +205,11 @@ namespace SharpSpatialVideo
 
             uint videoTrackId = TrackId(reader, HandlerTypes.Video);
             if (reader.Tracks.TryGetValue(videoTrackId, out var videoTrack))
+            {
                 result.SamplePositions.AddRange(SamplePositions(videoTrack));
+                foreach (var timing in reader.GetSampleTimings(videoTrackId))
+                    result.SampleTimes.Add((timing.DTS, timing.PTS, timing.Duration));
+            }
 
             if (loadSamples)
                 result.AccessUnits.AddRange(ReadAccessUnits(reader, videoTrackId, int.MaxValue, result.SamplePositions,

@@ -14,12 +14,28 @@ shapes ordinary tools can handle, on Windows:
 byte for byte. The side by side pair cannot be exact, because the two eyes share one picture
 there, so both directions decode and encode, through Media Foundation.
 
+[How it works](HOW-IT-WORKS.md) explains what each command does to the video, and what the GUI does to
+play it.
+
 ```
-SharpSpatialVideo split  <spatial.mov> [outDir]
-SharpSpatialVideo mvmux  <left.mp4> <right.mp4> <out.mov> [template=spatial.MOV]
-SharpSpatialVideo sbs    <spatial.mov> [out.mp4] [bitrate] [frames] [rc=qp:22]
-SharpSpatialVideo sbs2mv <sbs.mp4> <out-stem> [bitrate] [frames] [rc=qp:26] [template=spatial.MOV]
+SpatialVideoConverterCLI split  <spatial.mov> [outDir]
+SpatialVideoConverterCLI mvmux  <left.mp4> <right.mp4> <out.mov> [template=spatial.MOV]
+SpatialVideoConverterCLI sbs    <spatial.mov> [out.mp4] [bitrate] [frames] [rc=qp:22]
+SpatialVideoConverterCLI sbs2mv <sbs.mp4> <out-stem> [bitrate] [frames] [rc=qp:26] [template=spatial.MOV]
 ```
+
+The repository is three projects:
+
+| Project | What it is |
+|---|---|
+| `SharpSpatialVideo` | the converter, as a library: the four commands are `SpatialVideoCommands` |
+| `SpatialVideoConverterCLI` | the command line above |
+| `SharpSpatialVideoGUI` | a window that plays a spatial video, both eyes side by side, and runs the four commands from its File menu |
+
+The GUI plays each eye from a source of its own - the base layer's decoded alone, the dependent
+layer's out of the stream both views are rewritten into - through SharpMediaFoundationInterop's
+`VideoControlD3D` and `StereoVideoSource`: it seeks, plays fast and backwards, and the eye button
+on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
 
 ## Building
 
@@ -28,13 +44,14 @@ next to this repository, because neither published package has what it needs yet
 
 ```
 C:\Git\SpatialVideoConverter
-C:\Git\SharpMediaFoundationInterop   ICodecAPI support, past the 0.3.1 package
+C:\Git\SharpMediaFoundationInterop   ICodecAPI support, past the 0.3.1 package; the GUI's player
 C:\Git\SharpMP4                      the SharpH265 fixes MV-HEVC parsing needs, past 0.3.0
 ```
 
 ```
 dotnet build src\SpatialVideoConverter.sln
-dotnet run --project src\SharpSpatialVideo -- split C:\Temp\IMG_7881.MOV
+dotnet run --project src\SpatialVideoConverterCLI -- split C:\Temp\IMG_7881.MOV
+dotnet run --project src\SharpSpatialVideoGUI -- C:\Temp\IMG_7881.MOV
 ```
 
 ## Tests

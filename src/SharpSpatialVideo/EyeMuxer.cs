@@ -21,6 +21,13 @@ namespace SharpSpatialVideo
         /// </summary>
         public List<byte[]> Prefix { get; } = new List<byte[]>();
         public int Poc { get; set; }
+
+        /// <summary>
+        /// When the picture is shown, in the track's timescale; null for the time its picture order count gives it. The
+        /// source's own, where the picture is one of its access units: a count is of equal steps, and a source's frames
+        /// need not be - one frame a tick longer shifts every count based time after it.
+        /// </summary>
+        public long? CompositionTime { get; set; }
         public bool IsRandomAccessPoint { get; set; }
 
         /// <summary>Decode duration in track timescale units.</summary>
@@ -39,6 +46,10 @@ namespace SharpSpatialVideo
         /// each from its source only when it is asked for, so a recording of any length costs the
         /// same. What is held is the sample being written.
         /// </param>
+        /// <param name="negativeOffsets">
+        /// How composition offsets are written where any is negative: shifted, with an edit list taking the shift back
+        /// out, or as Apple writes them - see <see cref="NegativeCompositionOffsets"/>.
+        /// </param>
         /// <param name="lowestPoc">
         /// The lowest picture order count among them, which composition times are measured from.
         /// It is a parameter because the pictures are not looked through twice. Where a key frame
@@ -52,10 +63,11 @@ namespace SharpSpatialVideo
             int pocUnitTicks,
             MvHevcTrack audioSource = null,
             int lowestPoc = 0,
-            int defaultDuration = 1)
+            int defaultDuration = 1,
+            NegativeCompositionOffsets negativeOffsets = NegativeCompositionOffsets.Shifted)
         {
             using var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
-            var builder = new Mp4Builder(new SingleStreamOutput(output));
+            var builder = new Mp4Builder(new SingleStreamOutput(output)) { NegativeCompositionOffsets = negativeOffsets };
             var track = new H265Track(timescale, defaultDuration);
             builder.AddTrack(track);
 
@@ -98,7 +110,7 @@ namespace SharpSpatialVideo
                 highestPocInSequence = Math.Max(highestPocInSequence, picture.Poc);
                 anyWritten = true;
 
-                long compositionTime = (sequenceStart + picture.Poc - lowestPoc) * pocUnitTicks;
+                long compositionTime = picture.CompositionTime ?? (sequenceStart + picture.Poc - lowestPoc) * pocUnitTicks;
 
                 builder.ProcessRawSample(
                     track.TrackID,

@@ -119,6 +119,11 @@ namespace SharpSpatialVideo
             int cropSize = CodedWidth * CodedHeight * 3 / 2;
             var left = new byte[cropSize];
             var right = new byte[cropSize];
+
+            // each eye in the layer the template's eye mapping SEI gives it - see EyeOrder
+            var eyes = EyeOrder.Of(_templateParameterSets);
+            var baseView = eyes.BaseLayerIsLeftEye ? left : right;
+            var dependentView = eyes.BaseLayerIsLeftEye ? right : left;
             int pairs = 0;
 
             void Take(byte[] frame, long timestamp)
@@ -133,10 +138,10 @@ namespace SharpSpatialVideo
                 // view. One encoder leaves half the machine idle, and the pair together finish a
                 // frame in a little over the time one of them takes.
                 //
-                // The right eye goes in the base layer: that is what the eye mapping SEI carried
-                // over from the template says, and what Apple writes. See MultiviewBuilder.
-                dependentEncoder.Begin(left);
-                baseEncoder.Feed(right);
+                // Each eye goes in the layer the eye mapping SEI carried over from the template
+                // gives it: Apple's puts the right eye in the base layer. See MultiviewBuilder.
+                dependentEncoder.Begin(dependentView);
+                baseEncoder.Feed(baseView);
                 dependentEncoder.Wait();
 
                 if (++pairs % 150 == 0)

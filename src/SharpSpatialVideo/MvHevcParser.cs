@@ -98,6 +98,21 @@ namespace SharpSpatialVideo
                     Context.PicParameterSetRbsp = pps;
                     pps.Read(Context, stream);
                     break;
+
+                // A sample entry's SEI messages - in a spatial video, the one saying which layer is
+                // which eye - read into Context.SeiPayload. They only inform: one that does not
+                // parse is passed over rather than stop the file being read.
+                case H265NALTypes.PREFIX_SEI_NUT:
+                    try
+                    {
+                        var sei = new SeiRbsp();
+                        Context.SeiRbsp = sei;
+                        sei.Read(Context, stream);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                    break;
             }
         }
 
