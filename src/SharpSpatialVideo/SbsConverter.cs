@@ -1,7 +1,6 @@
 ﻿using SharpMediaFoundationInterop.Transforms.H265;
 using System;
 using System.IO;
-using System.Linq;
 
 namespace SharpSpatialVideo
 {
@@ -30,6 +29,10 @@ namespace SharpSpatialVideo
         /// </summary>
         public string RateControl { get; set; } = "qp:22";
 
+        /// <param name="limit">
+        /// The most frames written - pairs of eyes side by side, not pictures of the rewritten stream, which holds two a frame
+        /// and the dependent view's a group of pictures behind the base view's.
+        /// </param>
         public void Convert(string outputPath, uint bitrate, bool baseLayerIsLeftEye, int limit = int.MaxValue)
         {
             var sps = _rewriter.ParserContext.SeqParameterSets[0];
@@ -43,7 +46,6 @@ namespace SharpSpatialVideo
             long step = 10_000_000L * _track.FpsDenom / _track.FpsNom / SingleLayerRewriter.PocScale;
 
             var pictures = _rewriter.Pictures;
-            int count = Math.Min(limit, pictures.Count);
 
             using var output = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.Read);
             var builder = new SharpMP4.Builders.Mp4Builder(new SharpMP4.Builders.SingleStreamOutput(output));
@@ -128,6 +130,10 @@ namespace SharpSpatialVideo
                 if (poc - 1 != waitingForPartnerOf)
                     return;
 
+                // as many as were asked for: those the decoder still hands out after them, draining, are not written
+                if (frames >= limit)
+                    return;
+
                 SbsComposer.PlaceEye(frame, codedWidth, (int)codedHeight, width, height, composed,
                     rightHalf: baseLayerIsLeftEye);
                 waitingForPartnerOf = -1;
@@ -144,8 +150,14 @@ namespace SharpSpatialVideo
                 lowLatency: true))
             {
                 decoder.SendParameterSets(parameterSets);
-                foreach (var picture in pictures.Take(count))
+                // decoded until as many frames are written as were asked for: the dependent view's pictures come a group of
+                // pictures behind the base view's, so a frame is complete only once its dependent picture is decoded
+                foreach (var picture in pictures)
+                {
+                    if (frames >= limit)
+                        break;
                     decoder.DecodeInto(new[] { _rewriter.RewriteSlice(picture) }, picture.Poc * step, Take);
+                }
                 decoder.FlushInto(Take);
             }
 
