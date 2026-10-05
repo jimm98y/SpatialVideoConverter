@@ -67,20 +67,20 @@ namespace SharpSpatialVideo
     /// </summary>
     public static class SpatialVideoCommands
     {
-        /// <summary>
-        /// Which eye the MV-HEVC base layer carries. Measured from the disparity between the
-        /// decoded views rather than taken from the file: a feature sits further right in the left
-        /// eye, and in Apple's footage it sits further right in the dependent view. The stri box
-        /// claims otherwise, and split reports both so they can be compared.
-        /// </summary>
-        public const bool BaseLayerIsLeftEye = false;
-
         /// <summary>Where split writes by default: beside the spatial video.</summary>
         public static string DefaultSplitFolder(string path) => Path.GetDirectoryName(Path.GetFullPath(path));
 
         /// <summary>Where sbs writes by default: beside the spatial video, as name_sbs.mp4.</summary>
         public static string DefaultSbsPath(string path) =>
             Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFileNameWithoutExtension(path) + "_sbs.mp4");
+
+        /// <summary>Where an eye order was found out, in a few words.</summary>
+        private static string Said(EyeOrder eyes) => eyes.Source switch
+        {
+            EyeOrderSource.Sei => "as the SEI says",
+            EyeOrderSource.StereoViewBox => "as the stri box says",
+            _ => "nothing in the file says: as Apple's recordings have it",
+        };
 
         /// <summary>
         /// Makes the folder an output goes in, if it is not there. The file is only opened once the
@@ -107,10 +107,12 @@ namespace SharpSpatialVideo
             var report = new CommandResult();
             outDir ??= DefaultSplitFolder(path);
 
-            var result = EyeSplitter.Write(path, outDir, BaseLayerIsLeftEye);
+            // which eye each layer is, as the file says it - see EyeOrder
+            var eyes = EyeOrder.Of(MvHevcReader.Read(path, loadSamples: false));
+            var result = EyeSplitter.Write(path, outDir, eyes.BaseLayerIsLeftEye);
 
-            report.Lines.Add($"  stri box: {EyeSplitter.StereoViewInfo(MvHevcReader.Read(path, loadSamples: false))}");
-            report.Lines.Add($"  base layer treated as the {result.BaseEye} eye, dependent as the {result.DependentEye}");
+            report.Lines.Add($"  eyes: {eyes.Detail}");
+            report.Lines.Add($"  base layer the {result.BaseEye} eye, dependent the {result.DependentEye} ({Said(eyes)})");
             report.Lines.Add($"  wrote {result.BasePath} ({result.BasePictures} pictures, base view verbatim)");
             report.Lines.Add($"  wrote {result.DependentPath} ({result.DependentPictures} pictures, " +
                 $"{result.DependentPictures - result.BasePictures} of them reference-only)");
@@ -126,12 +128,15 @@ namespace SharpSpatialVideo
             var report = new CommandResult();
             CreateFolderOf(outputPath);
 
-            // A pair that came from the split carries what the split had to rewrite, and goes back
-            // together exactly. Any other pair - two eyes out of an editor, say - is built into a
-            // new spatial video instead.
-            string basePath = BaseLayerIsLeftEye ? leftPath : rightPath;
-            string dependentPath = BaseLayerIsLeftEye ? rightPath : leftPath;
-            bool fromSplit = SpatialVideoRebuilder.CanRebuild(dependentPath);
+            // A pair that came from the split carries what the split had to rewrite, in the
+            // dependent view's file, and goes back together exactly - whichever eye that is. Any
+            // other pair - two eyes out of an editor, say - is built into a new spatial video
+            // instead, each eye in the layer the template's SEI gives it.
+            string dependentPath = SpatialVideoRebuilder.CanRebuild(leftPath) ? leftPath
+                : SpatialVideoRebuilder.CanRebuild(rightPath) ? rightPath
+                : null;
+            bool fromSplit = dependentPath != null;
+            string basePath = dependentPath == leftPath ? rightPath : leftPath;
 
             var result = fromSplit
                 ? SpatialVideoRebuilder.Write(basePath, dependentPath, outputPath, new StereoMetadata())
@@ -139,7 +144,7 @@ namespace SharpSpatialVideo
 
             report.Lines.Add(fromSplit
                 ? "  put back from what the split carried, so this is the file it was split from"
-                : "  built from two single view files");
+                : $"  built from two single view files, the {result.Eyes.BaseEye} eye in the base layer ({Said(result.Eyes)})");
 
             report.Lines.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
                 $"{result.Bytes / (1024 * 1024)} MB");
@@ -163,7 +168,9 @@ namespace SharpSpatialVideo
             if (options.RateControl != null)
                 converter.RateControl = options.RateControl;
             CreateFolderOf(outPath);
-            converter.Convert(outPath, options.Bitrate, BaseLayerIsLeftEye, options.Frames);
+            var eyes = EyeOrder.Of(track);
+            report.Lines.Add($"  base layer the {eyes.BaseEye} eye ({Said(eyes)})");
+            converter.Convert(outPath, options.Bitrate, eyes.BaseLayerIsLeftEye, options.Frames);
 
             report.Lines.Add($"  wrote {outPath}: {converter.FramesWritten} frames at " +
                 $"{track.DisplayWidth * 2}x{track.DisplayHeight}, rate control {converter.RateControl}, " +

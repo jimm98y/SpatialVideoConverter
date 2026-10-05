@@ -61,8 +61,15 @@ namespace SharpSpatialVideoGUI
                 _player = new VideoControlD3D { Source = video.CreateSource() };
                 PlayerHost.Content = _player;
                 Title = $"Spatial Video - {Path.GetFileName(path)}";
+                string said = video.Eyes.Source switch
+                {
+                    EyeOrderSource.Sei => "as its SEI says",
+                    EyeOrderSource.StereoViewBox => "as its stri box says",
+                    _ => "nothing in it says which - as an iPhone's",
+                };
                 SetStatus($"{Path.GetFileName(path)}: {video.Track.DisplayWidth}x{video.Track.DisplayHeight} an eye, " +
-                    $"{video.Times.Length} frames, left and right side by side", busy: false);
+                    $"{video.Times.Length} frames, left and right side by side; the {video.Eyes.BaseEye} eye in the base layer, {said}", busy: false);
+                WriteLog($"{Path.GetFileName(path)}: eyes: {video.Eyes.Detail}");
             }
             catch (Exception ex)
             {

@@ -34,6 +34,9 @@ namespace SharpSpatialVideoGUI
         /// <summary>How long each access unit is shown, in 100 ns units.</summary>
         public long[] Durations { get; }
 
+        /// <summary>Which eye each layer is, and how that was found out.</summary>
+        public EyeOrder Eyes { get; }
+
         public SpatialEyeSource Left { get; }
         public SpatialEyeSource Right { get; }
 
@@ -47,7 +50,9 @@ namespace SharpSpatialVideoGUI
             Rewriter.Plan();
             (Times, Durations) = ReadTimes(path);
 
-            bool baseIsLeft = SpatialVideoCommands.BaseLayerIsLeftEye;
+            // which eye each layer is, as the file says it - see EyeOrder
+            Eyes = EyeOrder.Of(Track);
+            bool baseIsLeft = Eyes.BaseLayerIsLeftEye;
             var baseEye = new SpatialEyeSource(this, dependent: false, withAudio: baseIsLeft);
             var dependentEye = new SpatialEyeSource(this, dependent: true, withAudio: !baseIsLeft);
             Left = baseIsLeft ? baseEye : dependentEye;

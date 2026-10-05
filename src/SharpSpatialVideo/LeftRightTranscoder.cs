@@ -21,13 +21,17 @@ namespace SharpSpatialVideo
             public int AccessUnits { get; set; }
             public long Bytes { get; set; }
             public string Path { get; set; }
+
+            /// <summary>Which eye went in which layer, as the template said: of a pair built anew only.</summary>
+            public EyeOrder Eyes { get; set; }
         }
 
         private static bool IsVps(byte[] nalu) => ((nalu[0] >> 1) & 0x3F) == 32;
 
         /// <summary>
-        /// The right eye goes in the base layer and the left in layer 1, which is what the eye
-        /// mapping SEI carried over from the template says - see MultiviewBuilder.
+        /// Each eye goes in the layer the eye mapping SEI carried over from the template gives it -
+        /// see <see cref="EyeOrder"/> and MultiviewBuilder: Apple's, built in, puts the right eye in
+        /// the base layer and the left in layer 1.
         /// </summary>
         /// <param name="templateParameterSets">
         /// What the stereo pair is described with - see <see cref="MultiviewTemplate"/>. The
@@ -39,8 +43,10 @@ namespace SharpSpatialVideo
         {
             // Only the indexes are read: both files are worked through an access unit at a time,
             // so a recording of any length costs the same.
-            var baseTrack = MvHevcReader.Read(rightPath, loadSamples: false);
-            var dependentTrack = MvHevcReader.Read(leftPath, loadSamples: false);
+            templateParameterSets ??= MultiviewTemplate.ParameterSets();
+            var eyes = EyeOrder.Of(templateParameterSets);
+            var baseTrack = MvHevcReader.Read(eyes.BaseLayerIsLeftEye ? leftPath : rightPath, loadSamples: false);
+            var dependentTrack = MvHevcReader.Read(eyes.BaseLayerIsLeftEye ? rightPath : leftPath, loadSamples: false);
 
             int baseCount = baseTrack.SamplePositions.Count;
             int dependentCount = dependentTrack.SamplePositions.Count;
@@ -52,7 +58,7 @@ namespace SharpSpatialVideo
             // together layer sets, output layer sets, representation formats and a DPB table, and
             // starting from one a decoder already accepts beats building those by hand.
             var builder = new MultiviewBuilder();
-            builder.LoadTemplate(templateParameterSets ?? MultiviewTemplate.ParameterSets());
+            builder.LoadTemplate(templateParameterSets);
             builder.Build(baseTrack.BaseParameterSets, dependentTrack.BaseParameterSets,
                 (int)baseTrack.DisplayWidth, (int)baseTrack.DisplayHeight);
 
@@ -127,6 +133,7 @@ namespace SharpSpatialVideo
                 AccessUnits = written,
                 Bytes = new FileInfo(outputPath).Length,
                 Path = outputPath,
+                Eyes = eyes,
             };
         }
     }
