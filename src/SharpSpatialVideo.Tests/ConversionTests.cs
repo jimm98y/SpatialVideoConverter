@@ -32,6 +32,16 @@ public class ConversionTests
         Directory.CreateDirectory(_work);
     }
 
+    /// <summary>
+    /// What decodes and encodes: Windows' Media Foundation codecs. Elsewhere the tests that need
+    /// them are skipped, as without a sample or ffmpeg.
+    /// </summary>
+    private static void RequireCodecs()
+    {
+        if (!SpatialVideoCommands.CanTranscode)
+            Assert.Inconclusive("no HEVC codec here: decoding and encoding need Windows' Media Foundation");
+    }
+
     [TestInitialize]
     public void RequireSampleAndFfmpeg()
     {
@@ -244,6 +254,7 @@ public class ConversionTests
     [TestMethod]
     public void SplitAndMuxRestoreAStreamWhoseKeyFramesResetTheCount()
     {
+        RequireCodecs();
         string sideBySide = Path.Combine(_work, "sbs.mp4");
         WriteSideBySide(sideBySide);
 
@@ -281,6 +292,7 @@ public class ConversionTests
     [TestMethod]
     public void SideBySideCarriesBothEyes()
     {
+        RequireCodecs();
         string sideBySide = Path.Combine(_work, "sbs.mp4");
         WriteSideBySide(sideBySide);
 
@@ -302,6 +314,7 @@ public class ConversionTests
     [TestMethod]
     public void SideBySideConvertsBackToSpatialVideo()
     {
+        RequireCodecs();
         string sideBySide = Path.Combine(_work, "sbs.mp4");
         WriteSideBySide(sideBySide);
 

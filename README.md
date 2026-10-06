@@ -1,7 +1,7 @@
 # SpatialVideoConverter
 
 Converts Apple spatial video (MV-HEVC, as an iPhone or Vision Pro records it) to and from the two
-shapes ordinary tools can handle, on Windows:
+shapes ordinary tools can handle:
 
 | Command | From | To | Decodes? |
 |---|---|---|---|
@@ -39,7 +39,12 @@ on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one a
 
 ## Building
 
-Windows only, .NET 10. The converter builds against working trees of two libraries checked out
+.NET 10. The library and the command line are plain `net10.0`: `split` and `mvmux` run on Windows,
+macOS and Linux, as they decode nothing. `sbs` and `sbs2mv` decode and encode HEVC with Windows'
+Media Foundation codecs, so they run on Windows 10 1809 or later, and elsewhere say there is no
+codec. The GUI is WPF, and Windows only.
+
+The converter builds against working trees of two libraries checked out
 next to this repository, because neither published package has what it needs yet:
 
 ```
@@ -61,8 +66,10 @@ MV-HEVC decoder, so ffmpeg is the only independent answer to what the dependent 
 tests need:
 
 - a spatial video: `SHARPSPATIAL_SAMPLE`, or an iPhone recording at `C:\Temp\IMG_7881.MOV`;
-- an ffmpeg built with MV-HEVC support: `SHARPSPATIAL_FFMPEG`, then `PATH`, then
-  `%USERPROFILE%\Downloads\ffmpeg-master-latest-winarm64-gpl\bin`.
+- an ffmpeg built with MV-HEVC support (7.1 or later): `SHARPSPATIAL_FFMPEG`, then `PATH`, then a
+  build unpacked into the Downloads folder (`ffmpeg`, `<folder>/ffmpeg` or `<folder>/bin/ffmpeg`,
+  newest first), on any OS. One without MV-HEVC support, such as an older system ffmpeg, is passed
+  over.
 
 Without either they report inconclusive rather than pass, since neither can be checked in.
 

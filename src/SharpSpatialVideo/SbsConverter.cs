@@ -1,4 +1,4 @@
-﻿using SharpMediaFoundationInterop.Transforms.H265;
+﻿using SharpMediaFoundationInterop.Transforms;
 using System;
 using System.IO;
 
@@ -60,9 +60,16 @@ namespace SharpSpatialVideo
                 builder.AddTrack(audioTrack);
             }
 
-            using var encoder = new H265Encoder((uint)(width * 2), (uint)height,
-                _track.FpsNom, _track.FpsDenom, bitrate);
-            EncoderRateControl.Apply(encoder, RateControl);
+            var encoderOptions = new VideoEncoderOptions
+            {
+                Width = (uint)(width * 2),
+                Height = (uint)height,
+                FpsNom = _track.FpsNom,
+                FpsDenom = _track.FpsDenom,
+                Bitrate = bitrate,
+            };
+            EncoderRateControl.Apply(encoderOptions, RateControl);
+            using var encoder = MediaCodecs.CreateVideoEncoder(VideoCodec.H265, encoderOptions);
             encoder.Initialize();
             EncoderRateControl.ReportRejected(encoder);
 

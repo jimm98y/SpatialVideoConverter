@@ -1,7 +1,6 @@
 ﻿using SharpISOBMFF;
 using SharpISOBMFF.Extensions;
 using SharpMediaFoundationInterop.Transforms;
-using SharpMediaFoundationInterop.Transforms.H265;
 using SharpMediaFoundationInterop.Utils;
 using SharpMediaFoundationInterop.WPF;
 using SharpMP4.Readers;
@@ -200,9 +199,17 @@ namespace SharpSpatialVideoGUI
         /// The decoder, of the coded size, which it hands frames out at: the dependent view's lets the base view's pictures
         /// go.
         /// </summary>
-        protected override IMediaVideoTransform CreateCustomVideoDecoder(VideoInfo info) => _dependent
-            ? new DependentViewDecoder(info.Width, info.Height, info.FpsNom, info.FpsDenom)
-            : new H265Decoder(info.Width, info.Height, info.FpsNom, info.FpsDenom);
+        protected override IMediaVideoTransform CreateCustomVideoDecoder(VideoInfo info)
+        {
+            var options = new VideoDecoderOptions
+            {
+                Width = info.Width,
+                Height = info.Height,
+                FpsNom = info.FpsNom,
+                FpsDenom = info.FpsDenom,
+            };
+            return _dependent ? new DependentViewDecoder(options) : MediaCodecs.CreateVideoDecoder(VideoCodec.H265, options);
+        }
 
         protected override IList<ArraySegment<byte>> ReadNextVideo(out long timestamp)
         {
@@ -371,10 +378,10 @@ namespace SharpSpatialVideoGUI
     /// times they go in with say which view each is - 2t for the base view, 2t + 1 for the dependent - and come back out
     /// halved. The base view's are let go of; they were decoded only to be predicted from.
     /// </summary>
-    public sealed class DependentViewDecoder : H265Decoder
+    public sealed class DependentViewDecoder : MediaFoundationDecoder
     {
-        public DependentViewDecoder(uint width, uint height, uint fpsNom, uint fpsDenom)
-            : base(width, height, fpsNom, fpsDenom)
+        public DependentViewDecoder(VideoDecoderOptions options)
+            : base(VideoCodec.H265, options)
         {
         }
 

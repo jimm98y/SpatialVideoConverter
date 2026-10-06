@@ -206,8 +206,8 @@ the machine it was measured on.
 
 ## Caveats
 
-- **Windows only.** Decoding and encoding use Windows' Media Foundation HEVC codecs, from the HEVC Video
-  Extensions.
+- **Decoding and encoding on Windows only.** `sbs`, `sbs2mv` and the GUI use Windows' Media Foundation HEVC
+  codecs, from the HEVC Video Extensions. `split` and `mvmux` decode nothing, and run on macOS and Linux too.
 - **Apple's footage only.** Only Apple's MV-HEVC files have been tested: two layers, one slice per
   picture, and a dependent layer that predicts from the base.
 - **Eye order without an SEI.** A spatial video without the eye mapping SEI is taken to have the right eye

@@ -11,32 +11,21 @@ namespace SharpSpatialVideo.Tests;
 internal static class Ffmpeg
 {
     /// <summary>
-    /// An ffmpeg to use: the SHARPSPATIAL_FFMPEG environment variable first, then PATH, then the
-    /// build this was developed against. Null when there is none, which skips the tests that need
-    /// it rather than failing them.
+    /// An ffmpeg to use, of MV-HEVC support - what the tests check the views against: the
+    /// SHARPSPATIAL_FFMPEG environment variable first, then PATH, then a build downloaded into the
+    /// Downloads folder - in it, or a folder or two down, as an unpacked release lies - the newest
+    /// first. One without MV-HEVC support, as a system's own older ffmpeg may be, is passed over for
+    /// the next. Null when there is none, which skips the tests that need it rather than failing them.
     /// </summary>
-    public static string Locate()
+    public static string Locate() => _located.Value;
+
+    private static readonly Lazy<string> _located = new Lazy<string>(() =>
     {
-        var candidates = new List<string>();
-
-        string configured = Environment.GetEnvironmentVariable("SHARPSPATIAL_FFMPEG");
-        if (!string.IsNullOrEmpty(configured))
-            candidates.Add(Directory.Exists(configured) ? Path.Combine(configured, "ffmpeg.exe") : configured);
-
-        string path = Environment.GetEnvironmentVariable("PATH") ?? "";
-        foreach (var directory in path.Split(Path.PathSeparator))
-            if (!string.IsNullOrWhiteSpace(directory))
-                candidates.Add(Path.Combine(directory.Trim(), "ffmpeg.exe"));
-
-        candidates.Add(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "Downloads", "ffmpeg-master-latest-winarm64-gpl", "bin", "ffmpeg.exe"));
-
-        foreach (var candidate in candidates)
+        foreach (var candidate in Candidates())
         {
             try
             {
-                if (File.Exists(candidate))
+                if (File.Exists(candidate) && DecodesMultiview(candidate))
                     return candidate;
             }
             catch (ArgumentException)
@@ -44,8 +33,74 @@ internal static class Ffmpeg
                 // a malformed PATH entry is not worth failing over
             }
         }
-
         return null;
+    });
+
+    private static IEnumerable<string> Candidates()
+    {
+        string executable = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
+
+        string configured = Environment.GetEnvironmentVariable("SHARPSPATIAL_FFMPEG");
+        if (!string.IsNullOrEmpty(configured))
+            yield return Directory.Exists(configured) ? Path.Combine(configured, executable) : configured;
+
+        string path = Environment.GetEnvironmentVariable("PATH") ?? "";
+        foreach (var directory in path.Split(Path.PathSeparator))
+            if (!string.IsNullOrWhiteSpace(directory))
+                yield return Path.Combine(directory.Trim(), executable);
+
+        string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        if (!Directory.Exists(downloads))
+            yield break;
+        yield return Path.Combine(downloads, executable);
+        var found = new List<FileInfo>();
+        foreach (var folder in SafeDirectories(downloads))
+        {
+            found.Add(new FileInfo(Path.Combine(folder, executable)));
+            found.Add(new FileInfo(Path.Combine(folder, "bin", executable)));
+            foreach (var inner in SafeDirectories(folder))
+                found.Add(new FileInfo(Path.Combine(inner, "bin", executable)));
+        }
+        foreach (var file in found.Where(f => f.Exists).OrderByDescending(f => f.LastWriteTimeUtc))
+            yield return file.FullName;
+    }
+
+    private static IEnumerable<string> SafeDirectories(string directory)
+    {
+        try
+        {
+            return Directory.GetDirectories(directory);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+        {
+            return Array.Empty<string>();
+        }
+    }
+
+    /// <summary>
+    /// Whether an ffmpeg decodes MV-HEVC: its HEVC decoder takes -view_ids, as of ffmpeg 7.1.
+    /// </summary>
+    private static bool DecodesMultiview(string ffmpeg)
+    {
+        try
+        {
+            var info = new ProcessStartInfo(ffmpeg, "-hide_banner -h decoder=hevc")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            using var process = Process.Start(info);
+            var error = process.StandardError.ReadToEndAsync();
+            string output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit(10_000);
+            return output.Contains("view_ids") || error.Result.Contains("view_ids");
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
