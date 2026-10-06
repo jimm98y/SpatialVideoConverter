@@ -1,4 +1,4 @@
-﻿using SharpMediaFoundationInterop.Transforms.H265;
+﻿using SharpMediaFoundationInterop.Transforms;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace SharpSpatialVideo
 {
     /// <summary>
-    /// Drives the Media Foundation HEVC decoder over the rewritten single-layer stream. The
+    /// Drives the system's HEVC decoder over the rewritten single-layer stream. The
     /// decoder hands frames back in picture order, and because view 0 takes the even picture
     /// order counts and view 1 the odd ones, output alternates left eye, right eye.
     /// </summary>
@@ -15,15 +15,21 @@ namespace SharpSpatialVideo
     {
         private static readonly byte[] StartCode = { 0, 0, 0, 1 };
 
-        private readonly H265Decoder _decoder;
+        private readonly IMediaVideoTransform _decoder;
         private byte[] _buffer;
 
         public SpatialDecoder(uint codedWidth, uint codedHeight, uint fpsNom, uint fpsDenom,
             bool lowLatency = false, uint threads = 0)
         {
-            _decoder = new H265Decoder(codedWidth, codedHeight, fpsNom, fpsDenom, lowLatency);
-            if (threads > 0)
-                _decoder.CodecProperties[SharpMediaFoundationInterop.Transforms.CodecApiProperties.DecoderWorkerThreads] = threads;
+            _decoder = MediaCodecs.CreateVideoDecoder(VideoCodec.H265, new VideoDecoderOptions
+            {
+                Width = codedWidth,
+                Height = codedHeight,
+                FpsNom = fpsNom,
+                FpsDenom = fpsDenom,
+                LowLatency = lowLatency,
+                Threads = threads,
+            });
             _decoder.Initialize();
 
             // The decoder renegotiates its output type on the first frame; size generously so a

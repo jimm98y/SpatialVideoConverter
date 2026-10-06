@@ -1,5 +1,4 @@
 ﻿using SharpMediaFoundationInterop.Transforms;
-using SharpMediaFoundationInterop.Transforms.H265;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -262,7 +261,7 @@ namespace SharpSpatialVideo
         /// </summary>
         private sealed class StreamingEncoder : IDisposable
         {
-            private readonly H265Encoder _encoder;
+            private readonly IMediaVideoEncoder _encoder;
             private readonly long _frameDuration;
             private byte[] _buffer;
             private int _fed;
@@ -290,13 +289,19 @@ namespace SharpSpatialVideo
                 _track = new SharpMP4.Tracks.H265Track(fpsNom, (int)fpsDenom);
                 Output = new PictureSpool(_track);
 
-                _encoder = new H265Encoder((uint)width, (uint)height, fpsNom, fpsDenom, bitrate);
-                if (gopSize > 0)
-                    _encoder.CodecProperties[CodecApiProperties.GopSize] = gopSize;
-                if (threads > 0)
-                    _encoder.CodecProperties[CodecApiProperties.NumWorkerThreads] = threads;
+                var options = new VideoEncoderOptions
+                {
+                    Width = (uint)width,
+                    Height = (uint)height,
+                    FpsNom = fpsNom,
+                    FpsDenom = fpsDenom,
+                    Bitrate = bitrate,
+                    KeyFrameInterval = gopSize,
+                    Threads = threads,
+                };
+                EncoderRateControl.Apply(options, rateControl);
 
-                EncoderRateControl.Apply(_encoder, rateControl);
+                _encoder = MediaCodecs.CreateVideoEncoder(VideoCodec.H265, options);
                 _encoder.Initialize();
 
                 EncoderRateControl.ReportRejected(_encoder);
