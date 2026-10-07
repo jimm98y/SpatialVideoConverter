@@ -206,10 +206,12 @@ the machine it was measured on.
 
 ## Caveats
 
-- **Decoding and encoding on Windows, and on macOS untried.** `sbs` and `sbs2mv` use the HEVC codecs
-  SharpMediaFoundationInterop finds: Media Foundation's on Windows, from the HEVC Video Extensions, and
-  VideoToolbox's on macOS 11 or later, which have not been run on a Mac yet. The GUI is WPF, Windows only.
-  `split` and `mvmux` decode nothing, and run on Linux too.
+- **Decoding and encoding where the system has HEVC codecs.** `sbs` and `sbs2mv` use the HEVC codecs
+  SharpMediaFoundationInterop finds: Media Foundation's on Windows, from the HEVC Video Extensions,
+  VideoToolbox's on macOS 11 or later, and GStreamer's on Linux - x265enc to encode, without a GPU's,
+  and libav's or libde265's decoder. Without a GPU's encoder Linux is slow: an iPhone clip of 760
+  frames takes minutes, where VideoToolbox takes seconds. The GUI is WPF, Windows only. `split` and
+  `mvmux` decode nothing, and run anywhere.
 - **Apple's footage only.** Only Apple's MV-HEVC files have been tested: two layers, one slice per
   picture, and a dependent layer that predicts from the base.
 - **Eye order without an SEI.** A spatial video without the eye mapping SEI is taken to have the right eye
