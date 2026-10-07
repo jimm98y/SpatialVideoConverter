@@ -12,7 +12,7 @@ shapes ordinary tools can handle:
 
 `split` and `mvmux` touch no picture: what comes back out of `mvmux` is what went into `split`,
 byte for byte. The side by side pair cannot be exact, because the two eyes share one picture
-there, so both directions decode and encode, through Media Foundation.
+there, so both directions decode and encode, with the system's HEVC codecs.
 
 [How it works](HOW-IT-WORKS.md) explains what each command does to the video, and what the GUI does to
 play it.
@@ -40,9 +40,10 @@ on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one a
 ## Building
 
 .NET 10. The library and the command line are plain `net10.0`: `split` and `mvmux` run on Windows,
-macOS and Linux, as they decode nothing. `sbs` and `sbs2mv` decode and encode HEVC with Windows'
-Media Foundation codecs, so they run on Windows 10 1809 or later, and elsewhere say there is no
-codec. The GUI is WPF, and Windows only.
+macOS and Linux, as they decode nothing. `sbs` and `sbs2mv` decode and encode HEVC with the codecs
+SharpMediaFoundationInterop finds: Media Foundation's on Windows 10 1809 or later, VideoToolbox's on
+macOS 11 or later - not yet tried on a Mac - and elsewhere say there is no codec. The GUI is WPF,
+and Windows only.
 
 The converter builds against working trees of two libraries checked out
 next to this repository, because neither published package has what it needs yet:
