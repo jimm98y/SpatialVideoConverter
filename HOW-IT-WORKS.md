@@ -141,10 +141,10 @@ Quality is whatever the two inputs had: no pixel is touched.
 IMG_0001.MOV  ->  IMG_0001_sbs.mp4    3840x1080: left eye | right eye
 ```
 
-1. The spatial video is rewritten into the single-layer stream above and decoded by Windows' HEVC decoder.
+1. The spatial video is rewritten into the single-layer stream above and decoded by the system's HEVC decoder.
    Out come the right eye's frames and the left eye's, alternately.
 2. Each pair is placed side by side in one frame, left eye on the left.
-3. That frame is **re-encoded** with Windows' HEVC encoder: by default a constant quantiser of 22 under a
+3. That frame is **re-encoded** with the system's HEVC encoder: by default a constant quantiser of 22 under a
    30 Mbit/s ceiling.
 4. Audio is copied.
 
@@ -206,8 +206,10 @@ the machine it was measured on.
 
 ## Caveats
 
-- **Decoding and encoding on Windows only.** `sbs`, `sbs2mv` and the GUI use Windows' Media Foundation HEVC
-  codecs, from the HEVC Video Extensions. `split` and `mvmux` decode nothing, and run on macOS and Linux too.
+- **Decoding and encoding on Windows, and on macOS untried.** `sbs` and `sbs2mv` use the HEVC codecs
+  SharpMediaFoundationInterop finds: Media Foundation's on Windows, from the HEVC Video Extensions, and
+  VideoToolbox's on macOS 11 or later, which have not been run on a Mac yet. The GUI is WPF, Windows only.
+  `split` and `mvmux` decode nothing, and run on Linux too.
 - **Apple's footage only.** Only Apple's MV-HEVC files have been tested: two layers, one slice per
   picture, and a dependent layer that predicts from the base.
 - **Eye order without an SEI.** A spatial video without the eye mapping SEI is taken to have the right eye

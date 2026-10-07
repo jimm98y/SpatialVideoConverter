@@ -1,4 +1,4 @@
-﻿using SharpMediaFoundationInterop.Transforms;
+﻿using SharpMediaFoundationInterop.Codecs;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -153,14 +153,15 @@ namespace SharpSpatialVideo
         }
 
         /// <summary>
-        /// Whether this system has the HEVC codecs sbs and sbs2mv decode and encode with: Windows' Media Foundation, of
-        /// Windows 10 1809 or later. split and mvmux need none, and run anywhere.
+        /// Whether this system has the HEVC codecs sbs and sbs2mv decode and encode with, as SharpMediaFoundationInterop's
+        /// MediaCodecs finds them: Media Foundation's on Windows 10 1809 or later, VideoToolbox's on macOS 11 or later.
+        /// split and mvmux need none, and run anywhere.
         /// </summary>
         public static bool CanTranscode => MediaCodecs.CanDecode(VideoCodec.H265) && MediaCodecs.CanEncode(VideoCodec.H265);
 
         private const string NoCodec =
-            " decodes and encodes HEVC, with Windows' Media Foundation codecs, on Windows 10 1809 or later: there is no " +
-            "codec for it on this system. split and mvmux need none.";
+            " decodes and encodes HEVC - with Media Foundation on Windows 10 1809 or later, VideoToolbox on macOS 11 or " +
+            "later: there is no codec for it on this system. split and mvmux need none.";
 
         /// <summary>Decodes both views, composes them side by side and re-encodes to one MP4.</summary>
         public static CommandResult Sbs(string path, string outPath = null, SbsOptions options = null)
