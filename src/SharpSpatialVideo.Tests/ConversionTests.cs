@@ -33,13 +33,13 @@ public class ConversionTests
     }
 
     /// <summary>
-    /// What decodes and encodes: the system's HEVC codecs, of Media Foundation or VideoToolbox. Without
+    /// What decodes and encodes: the system's HEVC codecs, of Media Foundation, VideoToolbox or GStreamer. Without
     /// them the tests that need them are skipped, as without a sample or ffmpeg.
     /// </summary>
     private static void RequireCodecs()
     {
         if (!SpatialVideoCommands.CanTranscode)
-            Assert.Inconclusive("no HEVC codec here: decoding and encoding need Media Foundation or VideoToolbox");
+            Assert.Inconclusive("no HEVC codec here: decoding and encoding need Media Foundation, VideoToolbox or GStreamer");
     }
 
     [TestInitialize]

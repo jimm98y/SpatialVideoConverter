@@ -42,8 +42,8 @@ on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one a
 .NET 10. The library and the command line are plain `net10.0`: `split` and `mvmux` run on Windows,
 macOS and Linux, as they decode nothing. `sbs` and `sbs2mv` decode and encode HEVC with the codecs
 SharpMediaFoundationInterop finds: Media Foundation's on Windows 10 1809 or later, VideoToolbox's on
-macOS 11 or later - not yet tried on a Mac - and elsewhere say there is no codec. The GUI is WPF,
-and Windows only.
+macOS 11 or later, GStreamer's on Linux (x265 and libav, or VA-API's), and elsewhere say there is
+no codec. The GUI is WPF, and Windows only.
 
 The converter builds against working trees of two libraries checked out
 next to this repository, because neither published package has what it needs yet:

@@ -9,6 +9,6 @@
 		<RepositoryType>git</RepositoryType>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<Description>Converts Apple spatial video (MV-HEVC) to and from per-eye and side by side video, on Windows.</Description>
+		<Description>Converts Apple spatial video (MV-HEVC) to and from per-eye and side by side video, on Windows, macOS and Linux.</Description>
 	</PropertyGroup>
 </Project>
