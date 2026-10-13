@@ -251,7 +251,7 @@ namespace SharpSpatialVideo
             // a buffer of two cannot hold one. A Mac plays such a file but will not take it into
             // the Spatial library. With the template's sizes - five pictures, two reordered, which
             // is what Apple writes - the same coded pictures are taken. Nothing else about the file
-            // had to change: not the eye mapping SEI, the multilayer extensions, the colour
+            // had to change: not the eye mapping SEI, the multilayer extensions, the color
             // description, the picture types, the timing tables, nor inter-layer prediction itself,
             // all of which were ruled out one at a time against a file the Mac does recognise.
             var dpb = extension.DpbSize;
