@@ -34,12 +34,6 @@
             </StatusBarItem>
         </StatusBar>
 
-        <!-- what the commands report, as the command line prints it -->
-        <Expander x:Name="LogExpander" DockPanel.Dock="Bottom" Header="Log" IsExpanded="False">
-            <TextBox x:Name="Log" Height="140" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" />
-        </Expander>
-
         <Border Background="Black">
             <ContentControl x:Name="PlayerHost" />
         </Border>

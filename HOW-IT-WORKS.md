@@ -187,7 +187,7 @@ coded intra, and the file came out nearly twice the size for the same quality. A
 
 `SharpSpatialVideoGUI` plays a spatial video with both eyes side by side, without converting it. Each eye
 is a source of its own, decoded on its own thread, joined by SharpMediaFoundationInterop's
-`StereoVideoSource` and drawn by `VideoControlD3D`.
+`StereoMediaSource` and drawn by `VideoControlD3D`.
 
 - **The right eye** decodes the base layer's pictures directly, as `split`'s right eye file holds them.
 - **The left eye** decodes the rewritten stream. Its decoder gets each picture with its view encoded in
