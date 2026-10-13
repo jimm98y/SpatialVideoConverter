@@ -18,7 +18,7 @@ namespace SharpSpatialVideoGUI
     /// <summary>
     /// A spatial video opened to be played: its pictures planned once, as the converter plans them, and when each access
     /// unit is shown. Each eye is a source of its own - <see cref="Left"/> and <see cref="Right"/> - which a
-    /// <see cref="StereoVideoSource"/> plays side by side: the base layer's eye decoded alone, as split writes it, and the
+    /// <see cref="StereoMediaSource"/> plays side by side: the base layer's eye decoded alone, as split writes it, and the
     /// dependent layer's out of the stream both views are rewritten into, as the side by side conversion decodes it.
     /// </summary>
     public sealed class SpatialVideo : IDisposable
@@ -62,7 +62,7 @@ namespace SharpSpatialVideoGUI
         public static SpatialVideo Open(string path) => new SpatialVideo(path);
 
         /// <summary>Both eyes, side by side, the sound the left eye's: what the player plays.</summary>
-        public StereoVideoSource CreateSource() => new StereoVideoSource(Left, Right, ownsSources: false);
+        public StereoMediaSource CreateSource() => new StereoMediaSource(Left, Right, ownsSources: false);
 
         /// <summary>
         /// Each access unit's time and duration, of its decode time and composition offset - Apple's offsets negative, in a
@@ -104,7 +104,7 @@ namespace SharpSpatialVideoGUI
     /// a single layer's parameter sets; the dependent layer's is the rewritten stream of both views, the base view's
     /// pictures decoded for the dependent's to predict from and let go of by <see cref="DependentViewDecoder"/>.
     /// </summary>
-    public sealed class SpatialEyeSource : VideoSourceBase
+    public sealed class SpatialEyeSource : MediaSourceBase
     {
         private readonly SpatialVideo _video;
         private readonly bool _dependent;
@@ -179,6 +179,11 @@ namespace SharpSpatialVideoGUI
                 // the picture, and the frame it is coded in - 1088 lines of a 1080 line picture - as the stream says it
                 var track = _video.Track;
                 var sps = _video.Rewriter.ParserContext.SeqParameterSets[0];
+                // of its bits, the frames the decoder hands out - P010 of 10 - and the color its VUI says, of 709's matrix
+                // and the limited range where it says none, as a decoder of 1080 lines makes it
+                int bitDepth = (int)sps.BitDepthLumaMinus8 + 8;
+                var vui = sps.VuiParametersPresentFlag != 0 ? sps.VuiParameters : null;
+                bool described = vui != null && vui.ColourDescriptionPresentFlag != 0;
                 VideoInfo = new VideoInfo
                 {
                     VideoCodec = "H265",
@@ -188,6 +193,13 @@ namespace SharpSpatialVideoGUI
                     Height = (uint)sps.PicHeightInLumaSamples,
                     FpsNom = track.FpsNom,
                     FpsDenom = track.FpsDenom,
+                    FrameFormat = bitDepth > 8 ? VideoFrameFormat.P010 : VideoFrameFormat.NV12,
+                    Color = VideoColor.FromCodes(
+                        described ? (int)vui.ColourPrimaries : 2,
+                        described ? (int)vui.TransferCharacteristics : 2,
+                        described ? (int)vui.MatrixCoeffs : 2,
+                        vui != null && vui.VideoFullRangeFlag != 0,
+                        bitDepth, sceneReferred: false, track.DisplayHeight),
                 };
                 if (_withAudio && track.HasAudio)
                     AudioInfo = ReadAudioInfo(track);
@@ -207,6 +219,7 @@ namespace SharpSpatialVideoGUI
                 Height = info.Height,
                 FpsNom = info.FpsNom,
                 FpsDenom = info.FpsDenom,
+                OutputFormat = info.FrameFormat,
             };
             return _dependent ? new DependentViewDecoder(options) : MediaCodecs.CreateVideoDecoder(VideoCodec.H265, options);
         }

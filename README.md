@@ -34,7 +34,7 @@ The repository is three projects:
 
 The GUI plays each eye from a source of its own - the base layer's decoded alone, the dependent
 layer's out of the stream both views are rewritten into - through SharpMediaFoundationInterop's
-`VideoControlD3D` and `StereoVideoSource`: it seeks, plays fast and backwards, and the eye button
+`GpuMediaControl` and `StereoMediaSource`: it seeks, plays fast and backwards, and the eye button
 on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
 
 ## Building

@@ -19,14 +19,14 @@ namespace SharpSpatialVideoGUI
         private const string Mp4Filter = "MP4|*.mp4|All files|*.*";
 
         private SpatialVideo _video;
-        private VideoControlD3D _player;
+        private GpuMediaControl _player;
         private bool _busy;
 
         public MainWindow()
         {
             InitializeComponent();
 
-            // what the converter and Media Foundation write to the console, in the log
+            // what the converter and Media Foundation write to the console, in the log: the debugger's output
             Console.SetOut(new LogWriter(this));
             SharpMediaFoundationInterop.Log.SinkError = (message, ex) => Console.WriteLine($"  [mf error] {message}");
 
@@ -58,7 +58,7 @@ namespace SharpSpatialVideoGUI
                 var video = await Task.Run(() => SpatialVideo.Open(path));
                 ClosePlayer();
                 _video = video;
-                _player = new VideoControlD3D { Source = video.CreateSource() };
+                _player = new GpuMediaControl { Source = video.CreateSource() };
                 PlayerHost.Content = _player;
                 Title = $"Spatial Video - {Path.GetFileName(path)}";
                 string said = video.Eyes.Source switch
@@ -218,7 +218,6 @@ namespace SharpSpatialVideoGUI
             }
             _busy = true;
             SetCommandsEnabled(false);
-            LogExpander.IsExpanded = true;
             WriteLog($"{name}:");
             SetStatus($"Running {name}...", busy: true);
             var started = DateTime.Now;
@@ -262,16 +261,13 @@ namespace SharpSpatialVideoGUI
             Busy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        /// <summary>A line in the log, from any thread.</summary>
+        /// <summary>
+        /// A line in the log, from any thread: the debugger's output, of a Debug build alone - the status bar says what a
+        /// command did, and the command line prints what it reports.
+        /// </summary>
         internal void WriteLog(string line)
         {
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(new Action(() => WriteLog(line)));
-                return;
-            }
-            Log.AppendText(line + Environment.NewLine);
-            Log.ScrollToEnd();
+            System.Diagnostics.Debug.WriteLine(line);
         }
 
         /// <summary>The console, written into the log a line at a time.</summary>
