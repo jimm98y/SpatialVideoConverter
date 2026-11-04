@@ -3,6 +3,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace SharpSpatialVideoGUI
 {
@@ -33,13 +34,15 @@ namespace SharpSpatialVideoGUI
         public OptionsDialog(string title, uint bitrate, string rateControl, bool sbs2mv = false)
         {
             Title = title;
+            Icon = BitmapFrame.Create(new Uri("pack://application:,,,/SpatialVideo.ico"));
+            DialogRendering.UseSoftware(this);
             SizeToContent = SizeToContent.WidthAndHeight;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             _bitrate.Text = (bitrate / 1_000_000.0).ToString(CultureInfo.InvariantCulture);
             _rateControl.Text = rateControl;
 
-            var grid = new Grid { Margin = new Thickness(12) };
+            var grid = new Grid { Margin = new Thickness(16) };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
             int row = 0;
@@ -65,7 +68,7 @@ namespace SharpSpatialVideoGUI
             {
                 Add("Encoder threads", _encoderThreads, "threads=N: 0 for the encoder's own choice.");
                 Add("Decoder threads", _decoderThreads, "dthreads=N: 0 for the decoder's own choice.");
-                var browse = new Button { Content = "...", Width = 28, Margin = new Thickness(4, 0, 0, 0) };
+                var browse = new Button { Content = "...", Width = 32, Padding = new Thickness(0), Margin = new Thickness(4, 0, 0, 0) };
                 browse.Click += (s, e) =>
                 {
                     var dialog = new OpenFileDialog { Filter = "Spatial video|*.mov;*.mp4|All files|*.*", Title = "A spatial video to describe the stereo pair as" };
@@ -81,7 +84,7 @@ namespace SharpSpatialVideoGUI
                 Add("", _memory);
             }
 
-            var ok = new Button { Content = "Convert", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            var ok = new Button { Content = "Convert", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0), Style = (Style)FindResource("AccentButtonStyle") };
             var cancel = new Button { Content = "Cancel", Width = 80, IsCancel = true };
             ok.Click += Ok_Click;
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
