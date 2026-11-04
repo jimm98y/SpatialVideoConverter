@@ -1,5 +1,7 @@
 ﻿<Application x:Class="SharpSpatialVideoGUI.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             StartupUri="MainWindow.xaml"
+             ThemeMode="System">
+    <!-- WPF's Windows 11 theme: Fluent controls, Mica, the system's light or dark mode and accent colour -->
 </Application>

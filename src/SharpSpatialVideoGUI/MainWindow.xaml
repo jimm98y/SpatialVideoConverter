@@ -1,7 +1,7 @@
 ﻿<Window x:Class="SharpSpatialVideoGUI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Spatial Video" Height="600" Width="1100">
+        Icon="/SpatialVideo.ico" Title="Spatial Video" Height="600" Width="1100">
 
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Open" Executed="Open_Executed" />
@@ -22,6 +22,9 @@
                           ToolTip="sbs2mv: a side by side MP4 into spatial video, re-encoded" />
                 <Separator />
                 <MenuItem Header="E_xit" Click="Exit_Click" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About Spatial Video..." Click="About_Click" />
             </MenuItem>
         </Menu>
 
