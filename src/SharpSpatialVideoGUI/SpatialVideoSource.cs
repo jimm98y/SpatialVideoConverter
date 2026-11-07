@@ -388,18 +388,23 @@ namespace SharpSpatialVideoGUI
     /// <summary>
     /// The HEVC decoder of the stream both views are rewritten into, handing out the dependent view's frames alone: the
     /// times they go in with say which view each is - 2t for the base view, 2t + 1 for the dependent - and come back out
-    /// halved. The base view's are let go of; they were decoded only to be predicted from.
+    /// halved. The base view's are let go of; they were decoded only to be predicted from. Of the decoder the system has,
+    /// as <see cref="MediaCodecs"/> makes it, and of the GPU where that one is.
     /// </summary>
-    public sealed class DependentViewDecoder : MediaFoundationDecoder
+    public sealed class DependentViewDecoder : IGpuVideoTransform
     {
+        private readonly IMediaVideoTransform _decoder;
+        private readonly IGpuVideoTransform _gpu;
+
         public DependentViewDecoder(VideoDecoderOptions options)
-            : base(VideoCodec.H265, options)
         {
+            _decoder = MediaCodecs.CreateVideoDecoder(VideoCodec.H265, options);
+            _gpu = _decoder as IGpuVideoTransform;
         }
 
-        public override bool ProcessOutput(ref byte[] buffer, out uint length, out long timestamp)
+        public bool ProcessOutput(ref byte[] buffer, out uint length, out long timestamp)
         {
-            while (base.ProcessOutput(ref buffer, out length, out timestamp))
+            while (_decoder.ProcessOutput(ref buffer, out length, out timestamp))
             {
                 if ((timestamp & 1) != 0)
                 {
@@ -410,9 +415,11 @@ namespace SharpSpatialVideoGUI
             return false;
         }
 
-        public override bool ProcessOutput(out DecodedFrame frame, out long timestamp)
+        public bool ProcessOutput(out DecodedFrame frame, out long timestamp)
         {
-            while (base.ProcessOutput(out frame, out timestamp))
+            if (_gpu == null)
+                throw new NotSupportedException("The decoder of this system decodes on the CPU alone.");
+            while (_gpu.ProcessOutput(out frame, out timestamp))
             {
                 if ((timestamp & 1) != 0)
                 {
@@ -423,5 +430,36 @@ namespace SharpSpatialVideoGUI
             }
             return false;
         }
+
+        public IntPtr GpuDevice
+        {
+            get => _gpu?.GpuDevice ?? IntPtr.Zero;
+            set
+            {
+                if (_gpu != null)
+                    _gpu.GpuDevice = value;
+            }
+        }
+
+        public bool UsesDevice => _gpu?.UsesDevice ?? false;
+        public bool ProvidesSamples => _gpu?.ProvidesSamples ?? false;
+
+        public uint OutputSize => _decoder.OutputSize;
+        public Guid OutputFormat => _decoder.OutputFormat;
+        public Guid InputFormat => _decoder.InputFormat;
+        public uint OriginalWidth => _decoder.OriginalWidth;
+        public uint OriginalHeight => _decoder.OriginalHeight;
+        public uint Width => _decoder.Width;
+        public uint Height => _decoder.Height;
+
+        public void Initialize() => _decoder.Initialize();
+        public bool ProcessInput(byte[] data, long timestamp) => _decoder.ProcessInput(data, timestamp);
+        public bool ProcessInput(ReadOnlySpan<byte> data, long timestamp) => _decoder.ProcessInput(data, timestamp);
+        public bool ProcessOutput(ref byte[] buffer, out uint length) => _decoder.ProcessOutput(ref buffer, out length);
+        public bool Drain() => _decoder.Drain();
+        public void Flush() => _decoder.Flush();
+        public void BeginDrain() => _decoder.BeginDrain();
+        public void EndDrain() => _decoder.EndDrain();
+        public void Dispose() => _decoder.Dispose();
     }
 }
