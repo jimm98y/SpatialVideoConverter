@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Windows.Win32.Media.MediaFoundation;
 
 namespace SharpSpatialVideoGUI
 {
@@ -411,16 +410,16 @@ namespace SharpSpatialVideoGUI
             return false;
         }
 
-        public override bool ProcessOutput(out IMFSample sample, out long timestamp)
+        public override bool ProcessOutput(out DecodedFrame frame, out long timestamp)
         {
-            while (base.ProcessOutput(out sample, out timestamp))
+            while (base.ProcessOutput(out frame, out timestamp))
             {
                 if ((timestamp & 1) != 0)
                 {
                     timestamp >>= 1;
                     return true;
                 }
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(sample);
+                frame.Dispose();
             }
             return false;
         }
