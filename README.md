@@ -65,7 +65,7 @@ layer's out of the stream both views are rewritten into - through SharpMediaFoun
 `GpuMediaControl` and `StereoMediaSource`: it seeks, plays fast and backwards, and the eye button
 on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
 
-![The GUI playing a spatial video, both eyes side by side](https://raw.githubusercontent.com/jimm98y/SpatialVideoConverter/main/Screenshot.png)
+![The GUI playing a spatial video, both eyes side by side](Screenshot.png)
 
 ## Tests
 
