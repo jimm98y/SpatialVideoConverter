@@ -8,9 +8,14 @@ The public API is small on purpose:
   `CanTranscode`, and the default output paths.
 - **`SbsOptions` and `Sbs2MvOptions`:** what the commands take.
 - **`CommandResult`:** what the commands return.
+- **`SpatialVideo`:** a spatial video opened to be played, for a player of one's own. Its two
+  `SpatialEye`s give each eye's parameter sets and pictures (`SpatialPicture`), ready for an
+  ordinary HEVC decoder. `SpatialVideoFormat` and `SpatialAudioFormat` describe the video and the
+  sound, and `EyeOrderSource` says how the file told which layer holds which eye.
 
-Everything else, from the MV-HEVC reader and writer to the slice rewriter, is internal. The GUI and
-the tests reach it through `InternalsVisibleTo`; neither is packaged.
+Everything else, from the MV-HEVC reader and writer to the slice rewriter, is internal. The GUI
+uses the public API alone, as any player would. Only the tests reach the internals, through
+`InternalsVisibleTo`.
 
 Two checks guard the API:
 

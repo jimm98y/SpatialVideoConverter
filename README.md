@@ -49,8 +49,9 @@ if (SpatialVideoCommands.CanTranscode)
     SpatialVideoCommands.Sbs("IMG_9792.MOV", "IMG_9792_sbs.mp4", new SbsOptions { Bitrate = 30_000_000 });
 ```
 
-That is the library's whole public API, and a build fails if any of it disappears: see
-[doc/public-api.md](doc/public-api.md).
+To play a spatial video with a player of your own, `SpatialVideo.Open` gives each eye's pictures,
+ready for an ordinary HEVC decoder: the GUI plays it so. Those two are the library's whole public
+API, and a build fails if any of it disappears: see [doc/public-api.md](doc/public-api.md).
 
 The repository is three projects:
 

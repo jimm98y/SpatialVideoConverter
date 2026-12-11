@@ -39,7 +39,7 @@ namespace SharpSpatialVideoGUI
         private const string SpatialFilter = "Spatial video|*.mov;*.mp4|All files|*.*";
         private const string Mp4Filter = "MP4|*.mp4|All files|*.*";
 
-        private SpatialVideo _video;
+        private SpatialPlayback _video;
         private GpuMediaControl _player;
         private bool _busy;
 
@@ -76,21 +76,21 @@ namespace SharpSpatialVideoGUI
             SetStatus($"Opening {Path.GetFileName(path)}...", busy: true);
             try
             {
-                var video = await Task.Run(() => SpatialVideo.Open(path));
+                var video = await Task.Run(() => SpatialPlayback.Open(path));
                 ClosePlayer();
                 _video = video;
                 _player = new GpuMediaControl { Source = video.CreateSource() };
                 PlayerHost.Content = _player;
                 Title = $"Spatial Video - {Path.GetFileName(path)}";
-                string said = video.Eyes.Source switch
+                string said = video.Video.EyeOrderSource switch
                 {
                     EyeOrderSource.Sei => "as its SEI says",
                     EyeOrderSource.StereoViewBox => "as its stri box says",
                     _ => "nothing in it says which - as an iPhone's",
                 };
-                SetStatus($"{Path.GetFileName(path)}: {video.Track.DisplayWidth}x{video.Track.DisplayHeight} an eye, " +
-                    $"{video.Times.Length} frames, left and right side by side; the {video.Eyes.BaseEye} eye in the base layer, {said}", busy: false);
-                WriteLog($"{Path.GetFileName(path)}: eyes: {video.Eyes.Detail}");
+                SetStatus($"{Path.GetFileName(path)}: {video.Video.Format.DisplayWidth}x{video.Video.Format.DisplayHeight} an eye, " +
+                    $"{video.Video.FrameCount} frames, left and right side by side; the {(video.Video.BaseLayerIsLeftEye ? "left" : "right")} eye in the base layer, {said}", busy: false);
+                WriteLog($"{Path.GetFileName(path)}: eyes: {video.Video.EyeOrderDetail}");
             }
             catch (Exception ex)
             {

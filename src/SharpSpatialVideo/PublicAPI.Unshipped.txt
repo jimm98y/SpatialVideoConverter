@@ -2,6 +2,10 @@ override SharpSpatialVideo.CommandResult.ToString() -> string
 SharpSpatialVideo.CommandResult
 SharpSpatialVideo.CommandResult.ExitCode.get -> int
 SharpSpatialVideo.CommandResult.Lines.get -> System.Collections.Generic.IReadOnlyList<string>
+SharpSpatialVideo.EyeOrderSource
+SharpSpatialVideo.EyeOrderSource.Default = 2 -> SharpSpatialVideo.EyeOrderSource
+SharpSpatialVideo.EyeOrderSource.Sei = 0 -> SharpSpatialVideo.EyeOrderSource
+SharpSpatialVideo.EyeOrderSource.StereoViewBox = 1 -> SharpSpatialVideo.EyeOrderSource
 SharpSpatialVideo.Sbs2MvOptions
 SharpSpatialVideo.Sbs2MvOptions.Bitrate.get -> uint
 SharpSpatialVideo.Sbs2MvOptions.Bitrate.set -> void
@@ -28,7 +32,48 @@ SharpSpatialVideo.SbsOptions.Frames.set -> void
 SharpSpatialVideo.SbsOptions.RateControl.get -> string
 SharpSpatialVideo.SbsOptions.RateControl.set -> void
 SharpSpatialVideo.SbsOptions.SbsOptions() -> void
+SharpSpatialVideo.SpatialAudioFormat
+SharpSpatialVideo.SpatialAudioFormat.AudioSpecificConfig.get -> System.Collections.Generic.IReadOnlyList<byte>
+SharpSpatialVideo.SpatialAudioFormat.ChannelConfiguration.get -> int
+SharpSpatialVideo.SpatialAudioFormat.ChannelCount.get -> uint
+SharpSpatialVideo.SpatialAudioFormat.SampleRate.get -> uint
+SharpSpatialVideo.SpatialEye
+SharpSpatialVideo.SpatialEye.IsBaseLayer.get -> bool
+SharpSpatialVideo.SpatialEye.ParameterSets.get -> System.Collections.Generic.IReadOnlyList<byte[]>
+SharpSpatialVideo.SpatialEye.Pictures.get -> System.Collections.Generic.IReadOnlyList<SharpSpatialVideo.SpatialPicture>
+SharpSpatialVideo.SpatialEye.ReadPicture(int index) -> System.ArraySegment<byte>
+SharpSpatialVideo.SpatialPicture
+SharpSpatialVideo.SpatialPicture.IsKeyFrame.get -> bool
+SharpSpatialVideo.SpatialPicture.SpatialPicture() -> void
+SharpSpatialVideo.SpatialPicture.Time.get -> long
+SharpSpatialVideo.SpatialPicture.View.get -> int
+SharpSpatialVideo.SpatialVideo
+SharpSpatialVideo.SpatialVideo.Audio.get -> SharpSpatialVideo.SpatialAudioFormat
+SharpSpatialVideo.SpatialVideo.BaseLayerIsLeftEye.get -> bool
+SharpSpatialVideo.SpatialVideo.Dispose() -> void
+SharpSpatialVideo.SpatialVideo.Duration.get -> long
+SharpSpatialVideo.SpatialVideo.EyeOrderDetail.get -> string
+SharpSpatialVideo.SpatialVideo.EyeOrderSource.get -> SharpSpatialVideo.EyeOrderSource
+SharpSpatialVideo.SpatialVideo.Format.get -> SharpSpatialVideo.SpatialVideoFormat
+SharpSpatialVideo.SpatialVideo.FrameCount.get -> int
+SharpSpatialVideo.SpatialVideo.Left.get -> SharpSpatialVideo.SpatialEye
+SharpSpatialVideo.SpatialVideo.Path.get -> string
+SharpSpatialVideo.SpatialVideo.ReadAudio() -> System.Collections.Generic.IEnumerable<(System.ArraySegment<byte> Data, long Time, long Duration)>
+SharpSpatialVideo.SpatialVideo.Right.get -> SharpSpatialVideo.SpatialEye
 SharpSpatialVideo.SpatialVideoCommands
+SharpSpatialVideo.SpatialVideoFormat
+SharpSpatialVideo.SpatialVideoFormat.BitDepth.get -> int
+SharpSpatialVideo.SpatialVideoFormat.ColourPrimaries.get -> int
+SharpSpatialVideo.SpatialVideoFormat.DisplayHeight.get -> int
+SharpSpatialVideo.SpatialVideoFormat.DisplayWidth.get -> int
+SharpSpatialVideo.SpatialVideoFormat.FpsDenom.get -> uint
+SharpSpatialVideo.SpatialVideoFormat.FpsNom.get -> uint
+SharpSpatialVideo.SpatialVideoFormat.FullRange.get -> bool
+SharpSpatialVideo.SpatialVideoFormat.Height.get -> int
+SharpSpatialVideo.SpatialVideoFormat.MatrixCoefficients.get -> int
+SharpSpatialVideo.SpatialVideoFormat.TransferCharacteristics.get -> int
+SharpSpatialVideo.SpatialVideoFormat.Width.get -> int
+static SharpSpatialVideo.SpatialVideo.Open(string path) -> SharpSpatialVideo.SpatialVideo
 static SharpSpatialVideo.SpatialVideoCommands.CanTranscode.get -> bool
 static SharpSpatialVideo.SpatialVideoCommands.DefaultSbsPath(string path) -> string
 static SharpSpatialVideo.SpatialVideoCommands.DefaultSplitFolder(string path) -> string

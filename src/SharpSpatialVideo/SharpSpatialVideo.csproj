@@ -26,9 +26,8 @@
     <PackageReference Include="SharpISOBMFF" Version="0.5.0" />
   </ItemGroup>
 
-  <!-- the public API is the four commands (SpatialVideoCommands); the rest is internal, for the GUI and the tests -->
+  <!-- the public API is the four commands (SpatialVideoCommands) and playback (SpatialVideo); the rest is internal, for the tests -->
   <ItemGroup>
-    <InternalsVisibleTo Include="SharpSpatialVideoGUI" />
     <InternalsVisibleTo Include="SharpSpatialVideo.Tests" />
   </ItemGroup>
 

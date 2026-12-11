@@ -26,7 +26,7 @@ using System.Linq;
 namespace SharpSpatialVideo
 {
     /// <summary>Where a spatial video's eye order was found out.</summary>
-    internal enum EyeOrderSource
+    public enum EyeOrderSource
     {
         /// <summary>
         /// The three dimensional reference displays information SEI of the sample entry, through the video parameter
