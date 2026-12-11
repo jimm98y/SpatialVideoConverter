@@ -66,26 +66,3 @@ layer's out of the stream both views are rewritten into - through SharpMediaFoun
 on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
 
 ![The GUI playing a spatial video, both eyes side by side](Screenshot.png)
-
-## Tests
-
-Each conversion is checked against what ffmpeg decodes, not against itself. Windows has no
-MV-HEVC decoder, so ffmpeg is the only independent answer to what the dependent view holds. The
-tests need:
-
-- a spatial video: `IMG_9792.MOV`, an iPhone 15 Pro Max recording in the test project, or the one
-  `SHARPSPATIAL_SAMPLE` names;
-- an ffmpeg built with MV-HEVC support (7.1 or later): `SHARPSPATIAL_FFMPEG`, then `PATH`, then a
-  build unpacked into the Downloads folder (`ffmpeg`, `<folder>/ffmpeg` or `<folder>/bin/ffmpeg`,
-  newest first), on any OS. One without MV-HEVC support, such as an older system ffmpeg, is passed
-  over.
-
-Without ffmpeg they report inconclusive rather than pass, since it is not in the repository.
-
-```
-dotnet test src\SharpSpatialVideo.Tests
-```
-
-Two traps when running ffmpeg by hand: `-pix_fmt gray` silently converts limited range to full,
-so every frame then differs for no reason - compare in `yuv420p`; and framemd5 interleaves the
-audio track, so only stream 0 is the video.
