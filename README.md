@@ -45,14 +45,8 @@ SharpMediaFoundationInterop finds: Media Foundation's on Windows 10 1809 or late
 macOS 11 or later, GStreamer's on Linux (x265 and libav, or VA-API's), and elsewhere say there is
 no codec. The GUI is WPF, and Windows only.
 
-The converter builds against working trees of two libraries checked out
-next to this repository, because neither published package has what it needs yet:
-
-```
-C:\Git\SpatialVideoConverter
-C:\Git\SharpMediaFoundationInterop   ICodecAPI support, past the 0.3.1 package; the GUI's player
-C:\Git\SharpMP4                      the SharpH265 fixes MV-HEVC parsing needs, past 0.3.0
-```
+The libraries come from NuGet: SharpMediaFoundationInterop 0.4.0 (ICodecAPI support, and the
+GUI's player) and SharpMP4 0.5.0 (the SharpH265 fixes MV-HEVC parsing needs).
 
 ```
 dotnet build src\SpatialVideoConverter.sln

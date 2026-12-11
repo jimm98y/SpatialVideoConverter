@@ -196,7 +196,7 @@ public class ConversionTests
             "view 1 differs from the left eye that went in");
 
         // The split takes one slice a picture, and says so rather than leaving the rest out.
-        Assert.ThrowsException<NotSupportedException>(
+        Assert.Throws<NotSupportedException>(
             () => EyeSplitter.Write(muxed, Path.Combine(_work, "split_slices"), BaseLayerIsLeftEye));
     }
 

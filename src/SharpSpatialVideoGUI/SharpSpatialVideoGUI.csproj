@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.17763.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
@@ -10,12 +10,10 @@
     <ApplicationIcon>SpatialVideo.ico</ApplicationIcon>
     <!-- Application.ThemeMode, for the Fluent theme with its Mica backdrop, is still marked experimental -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
+	<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+	<IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!--
-    The player is SharpMediaFoundationInterop's WPF control, referenced as the working tree checked out next to this
-    repository, as the library is - see SharpSpatialVideo.csproj.
-  -->
   <!-- the icon, for the windows' title bars, and as the About box shows it: the .ico's largest image -->
   <ItemGroup>
     <Resource Include="SpatialVideo.png" />
@@ -24,7 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SharpSpatialVideo\SharpSpatialVideo.csproj" />
-    <ProjectReference Include="..\..\..\SharpMediaFoundationInterop\src\SharpMediaFoundationInterop.WPF\SharpMediaFoundationInterop.WPF.csproj" />
+    <!-- the player: SharpMediaFoundationInterop's WPF control -->
+    <PackageReference Include="SharpMediaFoundationInterop.WPF" Version="0.4.0" />
   </ItemGroup>
 
 </Project>

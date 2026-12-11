@@ -1,24 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <!--
-    Both libraries are referenced as working trees checked out next to this repository, as
-    neither published package has what this needs yet: SharpMediaFoundationInterop 0.3.1 has
-    no ICodecAPI support, and SharpMP4 0.3.0 lacks the SharpH265 fixes MV-HEVC parsing needs.
-    Switch these to <PackageReference /> once packages carrying them ship.
-  -->
+  <!-- SharpMediaFoundationInterop 0.4.0 brings ICodecAPI support, and SharpMP4 0.5.0 the SharpH265 fixes MV-HEVC parsing needs -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\SharpMediaFoundationInterop\src\SharpMediaFoundationInterop\SharpMediaFoundationInterop.csproj" />
-    <ProjectReference Include="..\..\..\SharpMP4\src\SharpH265\SharpH265.csproj" />
-    <ProjectReference Include="..\..\..\SharpMP4\src\SharpMP4\SharpMP4.csproj" />
-    <ProjectReference Include="..\..\..\SharpMP4\src\SharpISOBMFF\SharpISOBMFF.csproj" />
+    <PackageReference Include="SharpMediaFoundationInterop" Version="0.4.0" />
+    <PackageReference Include="SharpH265" Version="0.5.0" />
+    <PackageReference Include="SharpMP4" Version="0.5.0" />
+    <PackageReference Include="SharpISOBMFF" Version="0.5.0" />
   </ItemGroup>
 
 </Project>
