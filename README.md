@@ -66,4 +66,9 @@ layer's out of the stream both views are rewritten into - through SharpMediaFoun
 `GpuMediaControl` and `StereoMediaSource`: it seeks, plays fast and backwards, and the eye button
 on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
 
+The GUI's text is in [Strings.resx](src/SharpSpatialVideoGUI/Properties/Strings.resx). To translate
+it, add a `Strings.<culture>.resx` beside it, such as `Strings.cs.resx`. The GUI shows it in the
+Windows display language, and English for any string the translation leaves out. The resx file's
+comments say which words stay as they are, such as the command line's names.
+
 ![The GUI playing a spatial video, both eyes side by side](Screenshot.png)

@@ -22,6 +22,7 @@
 using Microsoft.Win32;
 using SharpMediaFoundationInterop.WPF;
 using SharpSpatialVideo;
+using SharpSpatialVideoGUI.Properties;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -36,9 +37,6 @@ namespace SharpSpatialVideoGUI
     /// </summary>
     public partial class MainWindow : Window
     {
-        private const string SpatialFilter = "Spatial video|*.mov;*.mp4|All files|*.*";
-        private const string Mp4Filter = "MP4|*.mp4|All files|*.*";
-
         private SpatialPlayback _video;
         private GpuMediaControl _player;
         private bool _busy;
@@ -62,7 +60,7 @@ namespace SharpSpatialVideoGUI
 
         private void Open_Executed(object sender, ExecutedRoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog { Filter = SpatialFilter, Title = "Open a spatial video" };
+            var dialog = new OpenFileDialog { Filter = Strings.FilterSpatialVideo, Title = Strings.OpenTitle };
             if (dialog.ShowDialog(this) == true)
                 _ = OpenAsync(dialog.FileName);
         }
@@ -73,7 +71,7 @@ namespace SharpSpatialVideoGUI
         /// </summary>
         private async Task OpenAsync(string path)
         {
-            SetStatus($"Opening {Path.GetFileName(path)}...", busy: true);
+            SetStatus(string.Format(Strings.StatusOpening, Path.GetFileName(path)), busy: true);
             try
             {
                 var video = await Task.Run(() => SpatialPlayback.Open(path));
@@ -81,20 +79,20 @@ namespace SharpSpatialVideoGUI
                 _video = video;
                 _player = new GpuMediaControl { Source = video.CreateSource() };
                 PlayerHost.Content = _player;
-                Title = $"Spatial Video - {Path.GetFileName(path)}";
+                Title = string.Format(Strings.WindowTitleFile, Path.GetFileName(path));
                 string said = video.Video.EyeOrderSource switch
                 {
-                    EyeOrderSource.Sei => "as its SEI says",
-                    EyeOrderSource.StereoViewBox => "as its stri box says",
-                    _ => "nothing in it says which - as an iPhone's",
+                    EyeOrderSource.Sei => Strings.EyeOrderSei,
+                    EyeOrderSource.StereoViewBox => Strings.EyeOrderStereoViewBox,
+                    _ => Strings.EyeOrderDefault,
                 };
-                SetStatus($"{Path.GetFileName(path)}: {video.Video.Format.DisplayWidth}x{video.Video.Format.DisplayHeight} an eye, " +
-                    $"{video.Video.FrameCount} frames, left and right side by side; the {(video.Video.BaseLayerIsLeftEye ? "left" : "right")} eye in the base layer, {said}", busy: false);
+                SetStatus(string.Format(video.Video.BaseLayerIsLeftEye ? Strings.StatusOpenedLeftBase : Strings.StatusOpenedRightBase, Path.GetFileName(path),
+                    video.Video.Format.DisplayWidth, video.Video.Format.DisplayHeight, video.Video.FrameCount, said), busy: false);
                 WriteLog($"{Path.GetFileName(path)}: eyes: {video.Video.EyeOrderDetail}");
             }
             catch (Exception ex)
             {
-                SetStatus($"{Path.GetFileName(path)} could not be opened: {ex.Message}", busy: false);
+                SetStatus(string.Format(Strings.StatusOpenFailed, Path.GetFileName(path), ex.Message), busy: false);
                 WriteLog(ex.ToString());
             }
         }
@@ -121,12 +119,12 @@ namespace SharpSpatialVideoGUI
 
         private void Split_Click(object sender, RoutedEventArgs e)
         {
-            var input = new OpenFileDialog { Filter = SpatialFilter, Title = "Split: the spatial video" };
+            var input = new OpenFileDialog { Filter = Strings.FilterSpatialVideo, Title = Strings.SplitInputTitle };
             if (input.ShowDialog(this) != true)
                 return;
             var folder = new OpenFolderDialog
             {
-                Title = "Split: the folder to write the two eyes to",
+                Title = Strings.SplitFolderTitle,
                 InitialDirectory = SpatialVideoCommands.DefaultSplitFolder(input.FileName),
             };
             if (folder.ShowDialog(this) != true)
@@ -136,16 +134,16 @@ namespace SharpSpatialVideoGUI
 
         private void Mux_Click(object sender, RoutedEventArgs e)
         {
-            var left = new OpenFileDialog { Filter = Mp4Filter, Title = "Mux: the left eye's MP4" };
+            var left = new OpenFileDialog { Filter = Strings.FilterMp4, Title = Strings.MuxLeftTitle };
             if (left.ShowDialog(this) != true)
                 return;
-            var right = new OpenFileDialog { Filter = Mp4Filter, Title = "Mux: the right eye's MP4", InitialDirectory = Path.GetDirectoryName(left.FileName) };
+            var right = new OpenFileDialog { Filter = Strings.FilterMp4, Title = Strings.MuxRightTitle, InitialDirectory = Path.GetDirectoryName(left.FileName) };
             if (right.ShowDialog(this) != true)
                 return;
             var output = new SaveFileDialog
             {
-                Filter = "Spatial video|*.mov",
-                Title = "Mux: the spatial video to write",
+                Filter = Strings.FilterSpatialVideoMov,
+                Title = Strings.MuxOutputTitle,
                 InitialDirectory = Path.GetDirectoryName(left.FileName),
                 FileName = Path.GetFileNameWithoutExtension(left.FileName) + "_spatial.mov",
             };
@@ -154,11 +152,9 @@ namespace SharpSpatialVideoGUI
 
             // what the stereo pair is described with, of a pair not from split: built in, or of another spatial video
             string template = null;
-            if (MessageBox.Show(this, "Take how the stereo pair is described from another spatial video (a template)?\n\n" +
-                    "No uses the built in description; a pair split by this tool is put back exactly either way.",
-                    "Mux", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            if (MessageBox.Show(this, Strings.MuxTemplateQuestion, Strings.MuxCaption, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
             {
-                var templateDialog = new OpenFileDialog { Filter = SpatialFilter, Title = "Mux: the template spatial video" };
+                var templateDialog = new OpenFileDialog { Filter = Strings.FilterSpatialVideo, Title = Strings.MuxTemplateTitle };
                 if (templateDialog.ShowDialog(this) != true)
                     return;
                 template = templateDialog.FileName;
@@ -169,14 +165,14 @@ namespace SharpSpatialVideoGUI
 
         private void Sbs_Click(object sender, RoutedEventArgs e)
         {
-            var input = new OpenFileDialog { Filter = SpatialFilter, Title = "Side by side: the spatial video" };
+            var input = new OpenFileDialog { Filter = Strings.FilterSpatialVideo, Title = Strings.SbsInputTitle };
             if (input.ShowDialog(this) != true)
                 return;
             string defaultPath = SpatialVideoCommands.DefaultSbsPath(input.FileName);
             var output = new SaveFileDialog
             {
-                Filter = Mp4Filter,
-                Title = "Side by side: the MP4 to write",
+                Filter = Strings.FilterMp4,
+                Title = Strings.SbsOutputTitle,
                 InitialDirectory = Path.GetDirectoryName(defaultPath),
                 FileName = Path.GetFileName(defaultPath),
             };
@@ -184,7 +180,7 @@ namespace SharpSpatialVideoGUI
                 return;
 
             var options = new SbsOptions();
-            var dialog = new OptionsDialog("Side by side", options.Bitrate, "qp:22") { Owner = this };
+            var dialog = new OptionsDialog(Strings.SbsCaption, options.Bitrate, "qp:22") { Owner = this };
             if (dialog.ShowDialog() != true)
                 return;
             options.Bitrate = dialog.Bitrate;
@@ -196,13 +192,13 @@ namespace SharpSpatialVideoGUI
 
         private void Sbs2Mv_Click(object sender, RoutedEventArgs e)
         {
-            var input = new OpenFileDialog { Filter = Mp4Filter, Title = "Side by side to spatial video: the side by side MP4" };
+            var input = new OpenFileDialog { Filter = Strings.FilterMp4, Title = Strings.Sbs2MvInputTitle };
             if (input.ShowDialog(this) != true)
                 return;
             var output = new SaveFileDialog
             {
-                Filter = "Spatial video|*.mov",
-                Title = "Side by side to spatial video: where to write it - its name is the stem of what is written",
+                Filter = Strings.FilterSpatialVideoMov,
+                Title = Strings.Sbs2MvOutputTitle,
                 InitialDirectory = Path.GetDirectoryName(input.FileName),
                 FileName = Path.GetFileNameWithoutExtension(input.FileName) + "_spatial",
             };
@@ -211,7 +207,7 @@ namespace SharpSpatialVideoGUI
             string stem = Path.Combine(Path.GetDirectoryName(output.FileName), Path.GetFileNameWithoutExtension(output.FileName));
 
             var options = new Sbs2MvOptions();
-            var dialog = new OptionsDialog("Side by side to spatial video", options.Bitrate, "qp:26", sbs2mv: true) { Owner = this };
+            var dialog = new OptionsDialog(Strings.Sbs2MvCaption, options.Bitrate, "qp:26", sbs2mv: true) { Owner = this };
             if (dialog.ShowDialog() != true)
                 return;
             options.Bitrate = dialog.Bitrate;
@@ -234,28 +230,28 @@ namespace SharpSpatialVideoGUI
         {
             if (_busy)
             {
-                MessageBox.Show(this, "A conversion is running: one at a time.", Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, Strings.ConversionRunning, Title, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             _busy = true;
             SetCommandsEnabled(false);
             WriteLog($"{name}:");
-            SetStatus($"Running {name}...", busy: true);
+            SetStatus(string.Format(Strings.StatusRunning, name), busy: true);
             var started = DateTime.Now;
             try
             {
                 var result = await Task.Run(command);
                 foreach (var line in result.Lines)
                     WriteLog(line);
-                string took = $"{(DateTime.Now - started).TotalSeconds:F0} s";
-                SetStatus(result.ExitCode == 0 ? $"{name} done in {took}." : $"{name} wrote nothing ({took}).", busy: false);
+                double seconds = (DateTime.Now - started).TotalSeconds;
+                SetStatus(string.Format(result.ExitCode == 0 ? Strings.StatusDone : Strings.StatusWroteNothing, name, seconds), busy: false);
                 if (result.ExitCode == 0 && playAfter != null && File.Exists(playAfter))
                     await OpenAsync(playAfter);
             }
             catch (Exception ex)
             {
                 WriteLog(ex is NotSupportedException ? $"  {ex.Message}" : ex.ToString());
-                SetStatus($"{name} failed: {ex.Message}", busy: false);
+                SetStatus(string.Format(Strings.StatusFailed, name, ex.Message), busy: false);
             }
             finally
             {

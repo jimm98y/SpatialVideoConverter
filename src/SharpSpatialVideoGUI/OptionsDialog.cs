@@ -20,6 +20,7 @@
 // SOFTWARE.
 
 using Microsoft.Win32;
+using SharpSpatialVideoGUI.Properties;
 using System;
 using System.Globalization;
 using System.Windows;
@@ -40,8 +41,8 @@ namespace SharpSpatialVideoGUI
         private readonly TextBox _encoderThreads = new TextBox { Text = "0" };
         private readonly TextBox _decoderThreads = new TextBox { Text = "0" };
         private readonly TextBox _template = new TextBox();
-        private readonly CheckBox _dump = new CheckBox { Content = "Write each view's coded stream beside the result (dump)" };
-        private readonly CheckBox _memory = new CheckBox { Content = "Report the memory taken (mem)" };
+        private readonly CheckBox _dump = new CheckBox { Content = Strings.OptionsDump };
+        private readonly CheckBox _memory = new CheckBox { Content = Strings.OptionsMemory };
 
         public uint Bitrate { get; private set; }
         public int Frames { get; private set; } = int.MaxValue;
@@ -60,7 +61,7 @@ namespace SharpSpatialVideoGUI
             SizeToContent = SizeToContent.WidthAndHeight;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            _bitrate.Text = (bitrate / 1_000_000.0).ToString(CultureInfo.InvariantCulture);
+            _bitrate.Text = (bitrate / 1_000_000.0).ToString(CultureInfo.CurrentCulture);
             _rateControl.Text = rateControl;
 
             var grid = new Grid { Margin = new Thickness(16) };
@@ -82,17 +83,17 @@ namespace SharpSpatialVideoGUI
                 row++;
             }
 
-            Add("Bitrate (Mbit/s)", _bitrate, "What the encoder aims for under cbr; under qp it is a ceiling the encoder is told of.");
-            Add("Frames", _frames, "How many frames to convert: empty for all of them.");
-            Add("Rate control", _rateControl, "cbr, quality:N (0 to 100) or qp:N (a constant quantiser).");
+            Add(Strings.OptionsBitrate, _bitrate, Strings.OptionsBitrateTip);
+            Add(Strings.OptionsFrames, _frames, Strings.OptionsFramesTip);
+            Add(Strings.OptionsRateControl, _rateControl, Strings.OptionsRateControlTip);
             if (sbs2mv)
             {
-                Add("Encoder threads", _encoderThreads, "threads=N: 0 for the encoder's own choice.");
-                Add("Decoder threads", _decoderThreads, "dthreads=N: 0 for the decoder's own choice.");
+                Add(Strings.OptionsEncoderThreads, _encoderThreads, Strings.OptionsEncoderThreadsTip);
+                Add(Strings.OptionsDecoderThreads, _decoderThreads, Strings.OptionsDecoderThreadsTip);
                 var browse = new Button { Content = "...", Width = 32, Padding = new Thickness(0), Margin = new Thickness(4, 0, 0, 0) };
                 browse.Click += (s, e) =>
                 {
-                    var dialog = new OpenFileDialog { Filter = "Spatial video|*.mov;*.mp4|All files|*.*", Title = "A spatial video to describe the stereo pair as" };
+                    var dialog = new OpenFileDialog { Filter = Strings.FilterSpatialVideo, Title = Strings.OptionsTemplateTitle };
                     if (dialog.ShowDialog(this) == true)
                         _template.Text = dialog.FileName;
                 };
@@ -100,13 +101,13 @@ namespace SharpSpatialVideoGUI
                 DockPanel.SetDock(browse, Dock.Right);
                 templatePanel.Children.Add(browse);
                 templatePanel.Children.Add(_template);
-                Add("Template", templatePanel, "template=: a spatial video to take how the stereo pair is described from; empty for the built in one.");
+                Add(Strings.OptionsTemplate, templatePanel, Strings.OptionsTemplateTip);
                 Add("", _dump);
                 Add("", _memory);
             }
 
-            var ok = new Button { Content = "Convert", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0), Style = (Style)FindResource("AccentButtonStyle") };
-            var cancel = new Button { Content = "Cancel", Width = 80, IsCancel = true };
+            var ok = new Button { Content = Strings.OptionsConvert, MinWidth = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0), Style = (Style)FindResource("AccentButtonStyle") };
+            var cancel = new Button { Content = Strings.OptionsCancel, MinWidth = 80, IsCancel = true };
             ok.Click += Ok_Click;
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
             buttons.Children.Add(ok);
@@ -121,26 +122,26 @@ namespace SharpSpatialVideoGUI
 
         private void Ok_Click(object sender, RoutedEventArgs e)
         {
-            if (!double.TryParse(_bitrate.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double megabits) || megabits <= 0 || megabits > 4000)
+            if (!double.TryParse(_bitrate.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double megabits) || megabits <= 0 || megabits > 4000)
             {
-                Refuse("The bitrate is a number of megabits a second, as 30.");
+                Refuse(string.Format(Strings.RefuseBitrate, 30.5));
                 return;
             }
             int frames = int.MaxValue;
             if (_frames.Text.Trim().Length > 0 && (!int.TryParse(_frames.Text, out frames) || frames <= 0))
             {
-                Refuse("Frames is a number, or empty for all of them.");
+                Refuse(Strings.RefuseFrames);
                 return;
             }
             string rateControl = _rateControl.Text.Trim();
             if (rateControl.Length > 0 && rateControl != "cbr" && !rateControl.StartsWith("qp:") && !rateControl.StartsWith("quality:"))
             {
-                Refuse("The rate control is cbr, quality:N or qp:N.");
+                Refuse(Strings.RefuseRateControl);
                 return;
             }
             if (!uint.TryParse(_encoderThreads.Text, out uint encoderThreads) || !uint.TryParse(_decoderThreads.Text, out uint decoderThreads))
             {
-                Refuse("Threads are a number, 0 for the codec's own choice.");
+                Refuse(Strings.RefuseThreads);
                 return;
             }
 

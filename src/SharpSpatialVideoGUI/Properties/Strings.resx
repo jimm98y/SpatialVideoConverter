@@ -1,0 +1,324 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Spatial Video</value>
+    <comment>The application's name: the main window's title</comment>
+  </data>
+  <data name="WindowTitleFile" xml:space="preserve">
+    <value>Spatial Video - {0}</value>
+    <comment>The main window's title while playing: {0} is the file's name</comment>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="MenuOpen" xml:space="preserve">
+    <value>_Open spatial video...</value>
+  </data>
+  <data name="ShortcutOpen" xml:space="preserve">
+    <value>Ctrl+O</value>
+    <comment>The shortcut of Open, as the menu shows it</comment>
+  </data>
+  <data name="MenuSplit" xml:space="preserve">
+    <value>_Split into one file per eye...</value>
+  </data>
+  <data name="MenuSplitTip" xml:space="preserve">
+    <value>split: the two eyes out to one MP4 each, without decoding</value>
+    <comment>split is the command line's command: not translated</comment>
+  </data>
+  <data name="MenuMux" xml:space="preserve">
+    <value>_Mux two eyes into spatial video...</value>
+  </data>
+  <data name="MenuMuxTip" xml:space="preserve">
+    <value>mvmux: a left and a right MP4 into one spatial video, without decoding</value>
+    <comment>mvmux is the command line's command: not translated</comment>
+  </data>
+  <data name="MenuSbs" xml:space="preserve">
+    <value>Convert to si_de by side...</value>
+  </data>
+  <data name="MenuSbsTip" xml:space="preserve">
+    <value>sbs: both eyes side by side in one MP4, re-encoded</value>
+    <comment>sbs is the command line's command: not translated</comment>
+  </data>
+  <data name="MenuSbs2Mv" xml:space="preserve">
+    <value>Convert side by side to spatial _video...</value>
+  </data>
+  <data name="MenuSbs2MvTip" xml:space="preserve">
+    <value>sbs2mv: a side by side MP4 into spatial video, re-encoded</value>
+    <comment>sbs2mv is the command line's command: not translated</comment>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>E_xit</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>_Help</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>_About Spatial Video...</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Open a spatial video to play both eyes side by side.</value>
+  </data>
+  <data name="StatusOpening" xml:space="preserve">
+    <value>Opening {0}...</value>
+    <comment>{0} is the file's name</comment>
+  </data>
+  <data name="StatusOpenedLeftBase" xml:space="preserve">
+    <value>{0}: {1}x{2} an eye, {3} frames, left and right side by side; the left eye in the base layer, {4}</value>
+    <comment>{0} the file's name, {1}x{2} the size, {3} the frames, {4} one of EyeOrder*</comment>
+  </data>
+  <data name="StatusOpenedRightBase" xml:space="preserve">
+    <value>{0}: {1}x{2} an eye, {3} frames, left and right side by side; the right eye in the base layer, {4}</value>
+    <comment>{0} the file's name, {1}x{2} the size, {3} the frames, {4} one of EyeOrder*</comment>
+  </data>
+  <data name="EyeOrderSei" xml:space="preserve">
+    <value>as its SEI says</value>
+  </data>
+  <data name="EyeOrderStereoViewBox" xml:space="preserve">
+    <value>as its stri box says</value>
+    <comment>stri is the name of an MP4 box: not translated</comment>
+  </data>
+  <data name="EyeOrderDefault" xml:space="preserve">
+    <value>nothing in it says which - as an iPhone's</value>
+  </data>
+  <data name="StatusOpenFailed" xml:space="preserve">
+    <value>{0} could not be opened: {1}</value>
+    <comment>{0} is the file's name, {1} the reason</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Running {0}...</value>
+    <comment>{0} is the command: split, mvmux, sbs or sbs2mv</comment>
+  </data>
+  <data name="StatusDone" xml:space="preserve">
+    <value>{0} done in {1:F0} s.</value>
+    <comment>{0} is the command, {1} the seconds it took</comment>
+  </data>
+  <data name="StatusWroteNothing" xml:space="preserve">
+    <value>{0} wrote nothing ({1:F0} s).</value>
+    <comment>{0} is the command, {1} the seconds it took</comment>
+  </data>
+  <data name="StatusFailed" xml:space="preserve">
+    <value>{0} failed: {1}</value>
+    <comment>{0} is the command, {1} the reason</comment>
+  </data>
+  <data name="ConversionRunning" xml:space="preserve">
+    <value>A conversion is running: one at a time.</value>
+  </data>
+  <data name="FilterSpatialVideo" xml:space="preserve">
+    <value>Spatial video|*.mov;*.mp4|All files|*.*</value>
+    <comment>A file dialog's filter: translate the names, keep the patterns and the | between them</comment>
+  </data>
+  <data name="FilterSpatialVideoMov" xml:space="preserve">
+    <value>Spatial video|*.mov</value>
+    <comment>A file dialog's filter: translate the name, keep the pattern and the |</comment>
+  </data>
+  <data name="FilterMp4" xml:space="preserve">
+    <value>MP4|*.mp4|All files|*.*</value>
+    <comment>A file dialog's filter: translate the names, keep the patterns and the | between them</comment>
+  </data>
+  <data name="OpenTitle" xml:space="preserve">
+    <value>Open a spatial video</value>
+  </data>
+  <data name="SplitInputTitle" xml:space="preserve">
+    <value>Split: the spatial video</value>
+  </data>
+  <data name="SplitFolderTitle" xml:space="preserve">
+    <value>Split: the folder to write the two eyes to</value>
+  </data>
+  <data name="MuxCaption" xml:space="preserve">
+    <value>Mux</value>
+  </data>
+  <data name="MuxLeftTitle" xml:space="preserve">
+    <value>Mux: the left eye's MP4</value>
+  </data>
+  <data name="MuxRightTitle" xml:space="preserve">
+    <value>Mux: the right eye's MP4</value>
+  </data>
+  <data name="MuxOutputTitle" xml:space="preserve">
+    <value>Mux: the spatial video to write</value>
+  </data>
+  <data name="MuxTemplateQuestion" xml:space="preserve">
+    <value>Take how the stereo pair is described from another spatial video (a template)?
+
+No uses the built in description; a pair split by this tool is put back exactly either way.</value>
+  </data>
+  <data name="MuxTemplateTitle" xml:space="preserve">
+    <value>Mux: the template spatial video</value>
+  </data>
+  <data name="SbsCaption" xml:space="preserve">
+    <value>Side by side</value>
+  </data>
+  <data name="SbsInputTitle" xml:space="preserve">
+    <value>Side by side: the spatial video</value>
+  </data>
+  <data name="SbsOutputTitle" xml:space="preserve">
+    <value>Side by side: the MP4 to write</value>
+  </data>
+  <data name="Sbs2MvCaption" xml:space="preserve">
+    <value>Side by side to spatial video</value>
+  </data>
+  <data name="Sbs2MvInputTitle" xml:space="preserve">
+    <value>Side by side to spatial video: the side by side MP4</value>
+  </data>
+  <data name="Sbs2MvOutputTitle" xml:space="preserve">
+    <value>Side by side to spatial video: where to write it - its name is the stem of what is written</value>
+  </data>
+  <data name="OptionsBitrate" xml:space="preserve">
+    <value>Bitrate (Mbit/s)</value>
+  </data>
+  <data name="OptionsBitrateTip" xml:space="preserve">
+    <value>What the encoder aims for under cbr; under qp it is a ceiling the encoder is told of.</value>
+    <comment>cbr and qp are the command line's: not translated</comment>
+  </data>
+  <data name="OptionsFrames" xml:space="preserve">
+    <value>Frames</value>
+  </data>
+  <data name="OptionsFramesTip" xml:space="preserve">
+    <value>How many frames to convert: empty for all of them.</value>
+  </data>
+  <data name="OptionsRateControl" xml:space="preserve">
+    <value>Rate control</value>
+  </data>
+  <data name="OptionsRateControlTip" xml:space="preserve">
+    <value>cbr, quality:N (0 to 100) or qp:N (a constant quantiser).</value>
+    <comment>cbr, quality:N and qp:N are typed as they are: not translated</comment>
+  </data>
+  <data name="OptionsEncoderThreads" xml:space="preserve">
+    <value>Encoder threads</value>
+  </data>
+  <data name="OptionsEncoderThreadsTip" xml:space="preserve">
+    <value>threads=N: 0 for the encoder's own choice.</value>
+    <comment>threads=N is the command line's: not translated</comment>
+  </data>
+  <data name="OptionsDecoderThreads" xml:space="preserve">
+    <value>Decoder threads</value>
+  </data>
+  <data name="OptionsDecoderThreadsTip" xml:space="preserve">
+    <value>dthreads=N: 0 for the decoder's own choice.</value>
+    <comment>dthreads=N is the command line's: not translated</comment>
+  </data>
+  <data name="OptionsTemplate" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="OptionsTemplateTip" xml:space="preserve">
+    <value>template=: a spatial video to take how the stereo pair is described from; empty for the built in one.</value>
+    <comment>template= is the command line's: not translated</comment>
+  </data>
+  <data name="OptionsTemplateTitle" xml:space="preserve">
+    <value>A spatial video to describe the stereo pair as</value>
+  </data>
+  <data name="OptionsDump" xml:space="preserve">
+    <value>Write each view's coded stream beside the result (dump)</value>
+    <comment>dump is the command line's: not translated</comment>
+  </data>
+  <data name="OptionsMemory" xml:space="preserve">
+    <value>Report the memory taken (mem)</value>
+    <comment>mem is the command line's: not translated</comment>
+  </data>
+  <data name="OptionsConvert" xml:space="preserve">
+    <value>Convert</value>
+  </data>
+  <data name="OptionsCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RefuseBitrate" xml:space="preserve">
+    <value>The bitrate is a number of megabits a second, as {0}.</value>
+    <comment>{0} is an example number, written as the user's language writes numbers</comment>
+  </data>
+  <data name="RefuseFrames" xml:space="preserve">
+    <value>Frames is a number, or empty for all of them.</value>
+  </data>
+  <data name="RefuseRateControl" xml:space="preserve">
+    <value>The rate control is cbr, quality:N or qp:N.</value>
+  </data>
+  <data name="RefuseThreads" xml:space="preserve">
+    <value>Threads are a number, 0 for the codec's own choice.</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About Spatial Video</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutCopyright" xml:space="preserve">
+    <value>Copyright (C) 2026 Lukas Volf. MIT License.</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Plays Apple spatial video (MV-HEVC) with both eyes side by side, and converts it to and from per-eye and side by side video.</value>
+  </data>
+  <data name="AboutBuiltWith" xml:space="preserve">
+    <value>Built with</value>
+  </data>
+  <data name="AboutRuntime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="AboutOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AboutSharpSpatialVideo" xml:space="preserve">
+    <value>Splitting, muxing and converting spatial video</value>
+  </data>
+  <data name="AboutSharpMediaFoundationInterop" xml:space="preserve">
+    <value>Decoding, encoding and showing the video</value>
+  </data>
+  <data name="AboutSharpMP4" xml:space="preserve">
+    <value>Reading and writing MP4 and the H.265 stream</value>
+  </data>
+</root>

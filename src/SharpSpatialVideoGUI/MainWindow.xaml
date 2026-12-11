@@ -1,7 +1,8 @@
 ﻿<Window x:Class="SharpSpatialVideoGUI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Icon="/SpatialVideo.ico" Title="Spatial Video" Height="600" Width="1100">
+        xmlns:p="clr-namespace:SharpSpatialVideoGUI.Properties"
+        Icon="/SpatialVideo.ico" Title="{x:Static p:Strings.AppTitle}" Height="600" Width="1100">
 
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Open" Executed="Open_Executed" />
@@ -9,28 +10,28 @@
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_File">
-                <MenuItem Header="_Open spatial video..." Command="ApplicationCommands.Open" InputGestureText="Ctrl+O" />
+            <MenuItem Header="{x:Static p:Strings.MenuFile}">
+                <MenuItem Header="{x:Static p:Strings.MenuOpen}" Command="ApplicationCommands.Open" InputGestureText="{x:Static p:Strings.ShortcutOpen}" />
                 <Separator />
-                <MenuItem x:Name="SplitItem" Header="_Split into one file per eye..." Click="Split_Click"
-                          ToolTip="split: the two eyes out to one MP4 each, without decoding" />
-                <MenuItem x:Name="MuxItem" Header="_Mux two eyes into spatial video..." Click="Mux_Click"
-                          ToolTip="mvmux: a left and a right MP4 into one spatial video, without decoding" />
-                <MenuItem x:Name="SbsItem" Header="Convert to si_de by side..." Click="Sbs_Click"
-                          ToolTip="sbs: both eyes side by side in one MP4, re-encoded" />
-                <MenuItem x:Name="Sbs2MvItem" Header="Convert side by side to spatial _video..." Click="Sbs2Mv_Click"
-                          ToolTip="sbs2mv: a side by side MP4 into spatial video, re-encoded" />
+                <MenuItem x:Name="SplitItem" Header="{x:Static p:Strings.MenuSplit}" Click="Split_Click"
+                          ToolTip="{x:Static p:Strings.MenuSplitTip}" />
+                <MenuItem x:Name="MuxItem" Header="{x:Static p:Strings.MenuMux}" Click="Mux_Click"
+                          ToolTip="{x:Static p:Strings.MenuMuxTip}" />
+                <MenuItem x:Name="SbsItem" Header="{x:Static p:Strings.MenuSbs}" Click="Sbs_Click"
+                          ToolTip="{x:Static p:Strings.MenuSbsTip}" />
+                <MenuItem x:Name="Sbs2MvItem" Header="{x:Static p:Strings.MenuSbs2Mv}" Click="Sbs2Mv_Click"
+                          ToolTip="{x:Static p:Strings.MenuSbs2MvTip}" />
                 <Separator />
-                <MenuItem Header="E_xit" Click="Exit_Click" />
+                <MenuItem Header="{x:Static p:Strings.MenuExit}" Click="Exit_Click" />
             </MenuItem>
-            <MenuItem Header="_Help">
-                <MenuItem Header="_About Spatial Video..." Click="About_Click" />
+            <MenuItem Header="{x:Static p:Strings.MenuHelp}">
+                <MenuItem Header="{x:Static p:Strings.MenuAbout}" Click="About_Click" />
             </MenuItem>
         </Menu>
 
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
-                <TextBlock x:Name="Status" Text="Open a spatial video to play both eyes side by side." />
+                <TextBlock x:Name="Status" Text="{x:Static p:Strings.StatusReady}" />
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <ProgressBar x:Name="Busy" Width="120" Height="12" IsIndeterminate="True" Visibility="Collapsed" />

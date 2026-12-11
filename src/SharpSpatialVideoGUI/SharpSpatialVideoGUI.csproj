@@ -20,6 +20,16 @@
     <Resource Include="SpatialVideo.ico" />
   </ItemGroup>
 
+  <!-- the text the user sees, in Properties\Strings.resx: a translation is a Strings.<culture>.resx beside it, as Strings.cs.resx,
+       built into a satellite assembly and chosen by the Windows display language. The class is public, for XAML's x:Static. -->
+  <PropertyGroup>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Update="Properties\Strings.Designer.cs" DesignTime="True" AutoGen="True" DependentUpon="Strings.resx" />
+    <EmbeddedResource Update="Properties\Strings.resx" Generator="PublicResXFileCodeGenerator" LastGenOutput="Strings.Designer.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SharpSpatialVideo\SharpSpatialVideo.csproj" />
     <ProjectReference Include="..\SpatialVideoConverterCLI\SpatialVideoConverterCLI.csproj" />
