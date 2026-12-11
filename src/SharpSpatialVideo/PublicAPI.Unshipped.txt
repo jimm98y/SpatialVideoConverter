@@ -1,0 +1,38 @@
+override SharpSpatialVideo.CommandResult.ToString() -> string
+SharpSpatialVideo.CommandResult
+SharpSpatialVideo.CommandResult.ExitCode.get -> int
+SharpSpatialVideo.CommandResult.Lines.get -> System.Collections.Generic.IReadOnlyList<string>
+SharpSpatialVideo.Sbs2MvOptions
+SharpSpatialVideo.Sbs2MvOptions.Bitrate.get -> uint
+SharpSpatialVideo.Sbs2MvOptions.Bitrate.set -> void
+SharpSpatialVideo.Sbs2MvOptions.DecoderThreads.get -> uint
+SharpSpatialVideo.Sbs2MvOptions.DecoderThreads.set -> void
+SharpSpatialVideo.Sbs2MvOptions.DumpViews.get -> bool
+SharpSpatialVideo.Sbs2MvOptions.DumpViews.set -> void
+SharpSpatialVideo.Sbs2MvOptions.EncoderThreads.get -> uint
+SharpSpatialVideo.Sbs2MvOptions.EncoderThreads.set -> void
+SharpSpatialVideo.Sbs2MvOptions.Frames.get -> int
+SharpSpatialVideo.Sbs2MvOptions.Frames.set -> void
+SharpSpatialVideo.Sbs2MvOptions.RateControl.get -> string
+SharpSpatialVideo.Sbs2MvOptions.RateControl.set -> void
+SharpSpatialVideo.Sbs2MvOptions.ReportMemory.get -> bool
+SharpSpatialVideo.Sbs2MvOptions.ReportMemory.set -> void
+SharpSpatialVideo.Sbs2MvOptions.Sbs2MvOptions() -> void
+SharpSpatialVideo.Sbs2MvOptions.TemplatePath.get -> string
+SharpSpatialVideo.Sbs2MvOptions.TemplatePath.set -> void
+SharpSpatialVideo.SbsOptions
+SharpSpatialVideo.SbsOptions.Bitrate.get -> uint
+SharpSpatialVideo.SbsOptions.Bitrate.set -> void
+SharpSpatialVideo.SbsOptions.Frames.get -> int
+SharpSpatialVideo.SbsOptions.Frames.set -> void
+SharpSpatialVideo.SbsOptions.RateControl.get -> string
+SharpSpatialVideo.SbsOptions.RateControl.set -> void
+SharpSpatialVideo.SbsOptions.SbsOptions() -> void
+SharpSpatialVideo.SpatialVideoCommands
+static SharpSpatialVideo.SpatialVideoCommands.CanTranscode.get -> bool
+static SharpSpatialVideo.SpatialVideoCommands.DefaultSbsPath(string path) -> string
+static SharpSpatialVideo.SpatialVideoCommands.DefaultSplitFolder(string path) -> string
+static SharpSpatialVideo.SpatialVideoCommands.MvMux(string leftPath, string rightPath, string outputPath, string templatePath = null) -> SharpSpatialVideo.CommandResult
+static SharpSpatialVideo.SpatialVideoCommands.Sbs(string path, string outPath = null, SharpSpatialVideo.SbsOptions options = null) -> SharpSpatialVideo.CommandResult
+static SharpSpatialVideo.SpatialVideoCommands.Sbs2Mv(string sourcePath, string stem, SharpSpatialVideo.Sbs2MvOptions options = null) -> SharpSpatialVideo.CommandResult
+static SharpSpatialVideo.SpatialVideoCommands.Split(string path, string outDir = null) -> SharpSpatialVideo.CommandResult

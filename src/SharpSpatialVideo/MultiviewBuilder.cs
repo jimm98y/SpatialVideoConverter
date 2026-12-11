@@ -39,7 +39,7 @@ namespace SharpSpatialVideo
     /// those by hand. What gets patched is the picture size, the profile and level, and whether
     /// layer 1 is allowed to predict from layer 0.
     /// </summary>
-    public sealed class MultiviewBuilder
+    internal sealed class MultiviewBuilder
     {
         private H265Context _templateContext;
         private readonly MvHevcParser _parser = new MvHevcParser();

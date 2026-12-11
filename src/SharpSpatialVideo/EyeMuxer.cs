@@ -28,7 +28,7 @@ using System.IO;
 namespace SharpSpatialVideo
 {
     /// <summary>One picture ready to be written to an MP4 sample.</summary>
-    public sealed class MuxPicture
+    internal sealed class MuxPicture
     {
         /// <summary>
         /// The coded picture. It may be a slice of a buffer the caller fills again for the next
@@ -60,7 +60,7 @@ namespace SharpSpatialVideo
     /// and their composition times come from the picture order count, so the reordering that the
     /// B pictures rely on survives into the container.
     /// </summary>
-    public static class EyeMuxer
+    internal static class EyeMuxer
     {
         /// <param name="pictures">
         /// The pictures, taken one at a time and written as they come: a caller is free to read

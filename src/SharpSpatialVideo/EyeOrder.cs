@@ -26,7 +26,7 @@ using System.Linq;
 namespace SharpSpatialVideo
 {
     /// <summary>Where a spatial video's eye order was found out.</summary>
-    public enum EyeOrderSource
+    internal enum EyeOrderSource
     {
         /// <summary>
         /// The three dimensional reference displays information SEI of the sample entry, through the video parameter
@@ -55,7 +55,7 @@ namespace SharpSpatialVideo
     /// do not signal how the eyes are stored: of an MV-HEVC track, the box does not say which layer is which eye, and
     /// it decides only where it says there is one eye alone.</para>
     /// </remarks>
-    public sealed class EyeOrder
+    internal sealed class EyeOrder
     {
         /// <summary>
         /// Which eye the base layer is where nothing in the file says: the right, measured from the disparity between the

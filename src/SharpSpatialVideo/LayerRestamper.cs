@@ -37,7 +37,7 @@ namespace SharpSpatialVideo
     /// after the header is untouched, which the byte alignment at the end of every slice header
     /// makes safe.
     /// </summary>
-    public sealed class LayerRestamper
+    internal sealed class LayerRestamper
     {
         private readonly MvHevcParser _parser = new MvHevcParser();
 

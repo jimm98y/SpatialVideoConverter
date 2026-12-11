@@ -32,7 +32,7 @@ namespace SharpSpatialVideo
     /// decoder hands frames back in picture order, and because view 0 takes the even picture
     /// order counts and view 1 the odd ones, output alternates left eye, right eye.
     /// </summary>
-    public sealed class SpatialDecoder : IDisposable
+    internal sealed class SpatialDecoder : IDisposable
     {
         private static readonly byte[] StartCode = { 0, 0, 0, 1 };
 

@@ -24,7 +24,7 @@ using System;
 namespace SharpSpatialVideo
 {
     /// <summary>Places the two eyes next to each other in a single NV12 frame.</summary>
-    public static class SbsComposer
+    internal static class SbsComposer
     {
         /// <summary>
         /// Writes one decoded eye into its half of a <paramref name="width"/>*2 by

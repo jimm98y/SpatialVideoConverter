@@ -37,7 +37,7 @@ namespace SharpSpatialVideo
     /// <see cref="LeftRightTranscoder"/> is the way back, and the pair is exact: what comes out of
     /// it is what went into this, byte for byte.
     /// </summary>
-    public static class EyeSplitter
+    internal static class EyeSplitter
     {
         public sealed class Result
         {

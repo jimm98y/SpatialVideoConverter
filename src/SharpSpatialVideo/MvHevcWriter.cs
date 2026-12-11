@@ -31,7 +31,7 @@ using System.Linq;
 namespace SharpSpatialVideo
 {
     /// <summary>One access unit: the base view's coded slices, then the dependent view's.</summary>
-    public sealed class MultiviewAccessUnit
+    internal sealed class MultiviewAccessUnit
     {
         /// <summary>
         /// The two views' NAL units. They may lie in buffers their source reads the next access unit
@@ -45,7 +45,7 @@ namespace SharpSpatialVideo
     }
 
     /// <summary>The stereo metadata Apple writes alongside the two views.</summary>
-    public sealed class StereoMetadata
+    internal sealed class StereoMetadata
     {
         /// <summary>Distance between the two cameras, in micrometres.</summary>
         public uint BaselineMicrometres { get; set; } = 19274;
@@ -67,7 +67,7 @@ namespace SharpSpatialVideo
     /// the base view's parameter sets, and the multi-layer boxes are grafted into it afterwards,
     /// which needs the chunk offsets moved by however much the movie box grew.
     /// </summary>
-    public static class MvHevcWriter
+    internal static class MvHevcWriter
     {
         public static void Write(
             string path,

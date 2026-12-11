@@ -29,7 +29,7 @@ using System.Linq;
 namespace SharpSpatialVideo
 {
     /// <summary>One picture of the rewritten single-layer stream.</summary>
-    public sealed class OutputPicture
+    internal sealed class OutputPicture
     {
         public int DecodeIndex { get; set; }
         public int View { get; set; }
@@ -110,7 +110,7 @@ namespace SharpSpatialVideo
     /// <see cref="ScheduleDecodeOrder"/>.
     /// </para>
     /// </remarks>
-    public sealed class SingleLayerRewriter : IDisposable
+    internal sealed class SingleLayerRewriter : IDisposable
     {
         // Level 5.1. Interleaving multiplies the picture rate and the DPB, which overflows the
         // original level 4.1 (its MaxDpbSize is 6 at this picture size).

@@ -43,7 +43,7 @@ namespace SharpSpatialVideo
     /// set that decodes to the same pictures, but is not the one the camera wrote, and cannot be
     /// turned back into it. The coded slice data is never touched, so only the headers are kept.
     /// </remarks>
-    public static class RoundTripSei
+    internal static class RoundTripSei
     {
         /// <summary>What marks a user data SEI as one of these: "SpatialSplit01" and two zeros.</summary>
         private static readonly byte[] Uuid =

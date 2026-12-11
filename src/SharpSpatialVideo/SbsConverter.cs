@@ -29,7 +29,7 @@ namespace SharpSpatialVideo
     /// Produces a single side-by-side MP4 from an MV-HEVC source. Unlike the lossless split, this
     /// has to decode and re-encode: putting both eyes in one picture is new pixel data.
     /// </summary>
-    public sealed class SbsConverter
+    internal sealed class SbsConverter
     {
         private readonly MvHevcTrack _track;
         private readonly SingleLayerRewriter _rewriter;

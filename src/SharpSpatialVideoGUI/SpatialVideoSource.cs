@@ -41,7 +41,7 @@ namespace SharpSpatialVideoGUI
     /// <see cref="StereoMediaSource"/> plays side by side: the base layer's eye decoded alone, as split writes it, and the
     /// dependent layer's out of the stream both views are rewritten into, as the side by side conversion decodes it.
     /// </summary>
-    public sealed class SpatialVideo : IDisposable
+    internal sealed class SpatialVideo : IDisposable
     {
         public string Path { get; }
         public MvHevcTrack Track { get; }
@@ -124,7 +124,7 @@ namespace SharpSpatialVideoGUI
     /// a single layer's parameter sets; the dependent layer's is the rewritten stream of both views, the base view's
     /// pictures decoded for the dependent's to predict from and let go of by <see cref="DependentViewDecoder"/>.
     /// </summary>
-    public sealed class SpatialEyeSource : MediaSourceBase
+    internal sealed class SpatialEyeSource : MediaSourceBase
     {
         private readonly SpatialVideo _video;
         private readonly bool _dependent;
@@ -412,7 +412,7 @@ namespace SharpSpatialVideoGUI
     /// halved. The base view's are let go of; they were decoded only to be predicted from. Of the decoder the system has,
     /// as <see cref="MediaCodecs"/> makes it, and of the GPU where that one is.
     /// </summary>
-    public sealed class DependentViewDecoder : IGpuVideoTransform
+    internal sealed class DependentViewDecoder : IGpuVideoTransform
     {
         private readonly IMediaVideoTransform _decoder;
         private readonly IGpuVideoTransform _gpu;

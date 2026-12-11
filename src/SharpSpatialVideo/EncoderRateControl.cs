@@ -34,7 +34,7 @@ namespace SharpSpatialVideo
     /// frame and falling from there. A constant quantiser, the same for I and P pictures, codes
     /// them all alike and the beat goes: flat through the key frames, at the same file size.
     /// </summary>
-    public static class EncoderRateControl
+    internal static class EncoderRateControl
     {
         public static void Apply(VideoEncoderOptions options, string rateControl)
         {

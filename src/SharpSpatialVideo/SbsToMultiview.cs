@@ -47,7 +47,7 @@ namespace SharpSpatialVideo
     /// the encoders spool what they code to disk, and the output is assembled from the spools one
     /// access unit at a time. What is held is a few frames and the encoders' own working memory.
     /// </summary>
-    public sealed class SbsToMultiview
+    internal sealed class SbsToMultiview
     {
         private readonly List<byte[]> _templateParameterSets;
 

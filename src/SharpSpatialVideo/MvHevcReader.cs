@@ -35,7 +35,7 @@ namespace SharpSpatialVideo
     /// which layer a picture belongs to, and whether it is a slice and a random access point, are
     /// asked of nearly every unit that passes through here.
     /// </summary>
-    public sealed class Nalu
+    internal sealed class Nalu
     {
         /// <summary>
         /// The unit's bytes. One that came from <see cref="MvHevcReader.StreamAccessUnits"/> lies
@@ -65,7 +65,7 @@ namespace SharpSpatialVideo
     /// One sample of the track, split into its NAL units. In an MV-HEVC track that is one access
     /// unit, holding both views' pictures, with the timing SharpMP4 read from the sample tables.
     /// </summary>
-    public sealed class AccessUnit
+    internal sealed class AccessUnit
     {
         public int Index { get; set; }
         public List<Nalu> Nalus { get; } = new List<Nalu>();
@@ -87,7 +87,7 @@ namespace SharpSpatialVideo
     /// Demuxes an Apple MV-HEVC ("spatial video") track: one hvc1 track carrying both views, with
     /// the base view configured by hvcC and the dependent view by lhvC.
     /// </summary>
-    public sealed class MvHevcTrack
+    internal sealed class MvHevcTrack
     {
         public uint DisplayWidth { get; set; }
         public uint DisplayHeight { get; set; }
@@ -148,7 +148,7 @@ namespace SharpSpatialVideo
         public bool EyeViewsReversed => StereoViewInfo.HasValue && (StereoViewInfo.Value & 0x08) != 0;
     }
 
-    public static class MvHevcReader
+    internal static class MvHevcReader
     {
         /// <summary>
         /// Reads a track. With <paramref name="loadSamples"/> false the samples are left in the

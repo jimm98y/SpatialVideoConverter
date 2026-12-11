@@ -29,8 +29,17 @@ namespace SharpSpatialVideo
     /// <summary>What a command did, line by line, and how it ended: 0 done, 2 nothing written.</summary>
     public sealed class CommandResult
     {
-        public List<string> Lines { get; } = new List<string>();
-        public int ExitCode { get; set; }
+        private readonly List<string> _lines = new List<string>();
+
+        internal CommandResult() { }
+
+        /// <summary>What the command did, a line each.</summary>
+        public IReadOnlyList<string> Lines => _lines;
+
+        /// <summary>0 when the command wrote what it was asked to, 2 when it wrote nothing.</summary>
+        public int ExitCode { get; internal set; }
+
+        internal void Add(string line) => _lines.Add(line);
 
         public override string ToString() => string.Join(Environment.NewLine, Lines);
     }
@@ -133,10 +142,10 @@ namespace SharpSpatialVideo
             var eyes = EyeOrder.Of(MvHevcReader.Read(path, loadSamples: false));
             var result = EyeSplitter.Write(path, outDir, eyes.BaseLayerIsLeftEye);
 
-            report.Lines.Add($"  eyes: {eyes.Detail}");
-            report.Lines.Add($"  base layer the {result.BaseEye} eye, dependent the {result.DependentEye} ({Said(eyes)})");
-            report.Lines.Add($"  wrote {result.BasePath} ({result.BasePictures} pictures, base view verbatim)");
-            report.Lines.Add($"  wrote {result.DependentPath} ({result.DependentPictures} pictures, " +
+            report.Add($"  eyes: {eyes.Detail}");
+            report.Add($"  base layer the {result.BaseEye} eye, dependent the {result.DependentEye} ({Said(eyes)})");
+            report.Add($"  wrote {result.BasePath} ({result.BasePictures} pictures, base view verbatim)");
+            report.Add($"  wrote {result.DependentPath} ({result.DependentPictures} pictures, " +
                 $"{result.DependentPictures - result.BasePictures} of them reference-only)");
             return report;
         }
@@ -164,11 +173,11 @@ namespace SharpSpatialVideo
                 ? SpatialVideoRebuilder.Write(basePath, dependentPath, outputPath, new StereoMetadata())
                 : LeftRightTranscoder.Write(leftPath, rightPath, outputPath, new StereoMetadata(), Template(templatePath));
 
-            report.Lines.Add(fromSplit
+            report.Add(fromSplit
                 ? "  put back from what the split carried, so this is the file it was split from"
                 : $"  built from two single view files, the {result.Eyes.BaseEye} eye in the base layer ({Said(result.Eyes)})");
 
-            report.Lines.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
+            report.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
                 $"{result.Bytes / (1024 * 1024)} MB");
             return report;
         }
@@ -206,10 +215,10 @@ namespace SharpSpatialVideo
                 converter.RateControl = options.RateControl;
             CreateFolderOf(outPath);
             var eyes = EyeOrder.Of(track);
-            report.Lines.Add($"  base layer the {eyes.BaseEye} eye ({Said(eyes)})");
+            report.Add($"  base layer the {eyes.BaseEye} eye ({Said(eyes)})");
             converter.Convert(outPath, options.Bitrate, eyes.BaseLayerIsLeftEye, options.Frames);
 
-            report.Lines.Add($"  wrote {outPath}: {converter.FramesWritten} frames at " +
+            report.Add($"  wrote {outPath}: {converter.FramesWritten} frames at " +
                 $"{track.DisplayWidth * 2}x{track.DisplayHeight}, rate control {converter.RateControl}, " +
                 $"{converter.AudioSamplesWritten} audio samples");
             report.ExitCode = converter.FramesWritten > 0 ? 0 : 2;
@@ -243,7 +252,7 @@ namespace SharpSpatialVideo
             var results = converter.Write(sourcePath, stem, options.Bitrate, options.Frames);
 
             foreach (var result in results)
-                report.Lines.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
+                report.Add($"  wrote {result.Path}: {result.AccessUnits} access units, " +
                     $"{result.Bytes / (1024 * 1024)} MB " +
                     $"(base {result.BaseBytes / 1024} KB, dependent {result.DependentBytes / 1024} KB, " +
                     $"dependent is {100.0 * result.DependentBytes / Math.Max(1, result.BaseBytes):F0}% of base)");

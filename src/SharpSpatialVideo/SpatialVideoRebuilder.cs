@@ -35,7 +35,7 @@ namespace SharpSpatialVideo
     /// parameter sets it was given. The pictures were never decoded on either leg, so what comes
     /// out is what went in.
     /// </summary>
-    public static class SpatialVideoRebuilder
+    internal static class SpatialVideoRebuilder
     {
         /// <summary>
         /// Whether this file came from the split and can be put back exactly. Only its first

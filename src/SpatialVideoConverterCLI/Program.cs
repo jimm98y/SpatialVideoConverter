@@ -98,7 +98,7 @@ namespace SpatialVideoConverterCLI
             return result.ExitCode;
         }
 
-        /// <summary>One MP4 per eye - see <see cref="EyeSplitter"/>.</summary>
+        /// <summary>One MP4 per eye - see <see cref="SpatialVideoCommands.Split"/>.</summary>
         private static int Split(string[] args)
         {
             if (args.Length < 2)

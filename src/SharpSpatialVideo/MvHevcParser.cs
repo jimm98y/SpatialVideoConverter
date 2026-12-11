@@ -28,7 +28,7 @@ using System.IO;
 namespace SharpSpatialVideo
 {
     /// <summary>A parsed slice segment header plus the offsets needed to rewrite it.</summary>
-    public sealed class ParsedSlice
+    internal sealed class ParsedSlice
     {
         private readonly ItuStream _stream;
         private readonly MvHevcParser _parser;
@@ -71,7 +71,7 @@ namespace SharpSpatialVideo
     /// Wraps SharpH265 to parse MV-HEVC parameter sets and slice headers, and to derive picture
     /// order counts across the stream.
     /// </summary>
-    public sealed class MvHevcParser
+    internal sealed class MvHevcParser
     {
         public H265Context Context { get; } = new H265Context();
 

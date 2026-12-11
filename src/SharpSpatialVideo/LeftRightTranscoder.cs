@@ -35,7 +35,7 @@ namespace SharpSpatialVideo
     /// another one. The file is a conformant MV-HEVC stream that declares no prediction between the
     /// layers, which costs about what the two inputs cost together rather than what Apple manages.
     /// </summary>
-    public static class LeftRightTranscoder
+    internal static class LeftRightTranscoder
     {
         public sealed class Result
         {

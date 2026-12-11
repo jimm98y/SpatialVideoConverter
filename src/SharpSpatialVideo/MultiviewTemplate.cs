@@ -31,7 +31,7 @@ namespace SharpSpatialVideo
     /// They are the parts that describe the stereo pair rather than the pictures, so they do not
     /// depend on the footage: what the encoder produces supplies the rest.
     /// </summary>
-    public static class MultiviewTemplate
+    internal static class MultiviewTemplate
     {
         /// <summary>
         /// The video parameter set, with the multiview extension that declares the two layers,

@@ -36,7 +36,7 @@ namespace SharpSpatialVideo
     /// between chunks, and the tracks that are carried along without being touched. It is small:
     /// a few tens of kilobytes beside a few hundred megabytes of pictures.
     /// </summary>
-    public sealed class ContainerLayout
+    internal sealed class ContainerLayout
     {
         /// <summary>Stretches of the file that are not sample data, each where it belongs.</summary>
         public List<(long Offset, byte[] Bytes)> Ranges { get; } = new List<(long, byte[])>();
