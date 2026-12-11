@@ -14,6 +14,16 @@ shapes ordinary tools can handle:
 byte for byte. The side by side pair cannot be exact, because the two eyes share one picture
 there, so both directions decode and encode, with the system's HEVC codecs.
 
+Built on:
+1. [SharpMP4](https://github.com/jimm98y/SharpMP4) - reading and writing the MP4 and QuickTime files, and parsing the H.265 stream
+1. [SharpMediaFoundationInterop](https://github.com/jimm98y/SharpMediaFoundationInterop) - the HEVC decoders and encoders, and the GUI's player
+
+The library and the command line target .NET 11. `split` and `mvmux` run on Windows, macOS and
+Linux, as they decode nothing. `sbs` and `sbs2mv` use the HEVC codecs the system has: Media
+Foundation's on Windows 10 1809 or later, VideoToolbox's on macOS 11 or later, GStreamer's on Linux
+(x265 and libav, or VA-API's); `SpatialVideoCommands.CanTranscode` says whether they are there. The
+GUI is WPF, and Windows only.
+
 [How it works](HOW-IT-WORKS.md) explains what each command does to the video, and what the GUI does to
 play it.
 
@@ -22,6 +32,19 @@ SpatialVideoConverterCLI split  <spatial.mov> [outDir]
 SpatialVideoConverterCLI mvmux  <left.mp4> <right.mp4> <out.mov> [template=spatial.MOV]
 SpatialVideoConverterCLI sbs    <spatial.mov> [out.mp4] [bitrate] [frames] [rc=qp:22]
 SpatialVideoConverterCLI sbs2mv <sbs.mp4> <out-stem> [bitrate] [frames] [rc=qp:26] [template=spatial.MOV]
+```
+
+From code, each command is a method of `SpatialVideoCommands` in the `SharpSpatialVideo` library,
+and returns what it did as lines of text with an exit code:
+
+```cs
+using SharpSpatialVideo;
+
+var result = SpatialVideoCommands.Split("IMG_7881.MOV", "eyes");
+Console.WriteLine(result);
+
+if (SpatialVideoCommands.CanTranscode)
+    SpatialVideoCommands.Sbs("IMG_7881.MOV", "IMG_7881_sbs.mp4", new SbsOptions { Bitrate = 30_000_000 });
 ```
 
 The repository is three projects:
@@ -36,23 +59,6 @@ The GUI plays each eye from a source of its own - the base layer's decoded alone
 layer's out of the stream both views are rewritten into - through SharpMediaFoundationInterop's
 `GpuMediaControl` and `StereoMediaSource`: it seeks, plays fast and backwards, and the eye button
 on its bar shows one eye alone. `SharpSpatialVideoGUI <spatial.mov>` opens one at start.
-
-## Building
-
-.NET 10. The library and the command line are plain `net10.0`: `split` and `mvmux` run on Windows,
-macOS and Linux, as they decode nothing. `sbs` and `sbs2mv` decode and encode HEVC with the codecs
-SharpMediaFoundationInterop finds: Media Foundation's on Windows 10 1809 or later, VideoToolbox's on
-macOS 11 or later, GStreamer's on Linux (x265 and libav, or VA-API's), and elsewhere say there is
-no codec. The GUI is WPF, and Windows only.
-
-The libraries come from NuGet: SharpMediaFoundationInterop 0.4.0 (ICodecAPI support, and the
-GUI's player) and SharpMP4 0.5.0 (the SharpH265 fixes MV-HEVC parsing needs).
-
-```
-dotnet build src\SpatialVideoConverter.sln
-dotnet run --project src\SpatialVideoConverterCLI -- split C:\Temp\IMG_7881.MOV
-dotnet run --project src\SharpSpatialVideoGUI -- C:\Temp\IMG_7881.MOV
-```
 
 ## Tests
 
