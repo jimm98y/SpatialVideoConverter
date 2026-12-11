@@ -11,6 +11,7 @@
             <StackPanel>
                 <TextBlock Text="Spatial Video" FontSize="24" FontWeight="SemiBold" />
                 <TextBlock x:Name="VersionText" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="Copyright (C) 2026 Lukas Volf. MIT License." Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="Plays Apple spatial video (MV-HEVC) with both eyes side by side, and converts it to and from per-eye and side by side video."
                            TextWrapping="Wrap" Margin="0,8,0,0" />
             </StackPanel>
