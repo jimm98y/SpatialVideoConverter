@@ -1,5 +1,7 @@
 # SpatialVideoConverter
 
+[![NuGet version](https://img.shields.io/nuget/v/SharpSpatialVideo.svg?style=flat-square)](https://www.nuget.org/packages/SharpSpatialVideo)
+
 Converts Apple spatial video (MV-HEVC, as an iPhone or Vision Pro records it) to and from the two
 shapes ordinary tools can handle:
 
