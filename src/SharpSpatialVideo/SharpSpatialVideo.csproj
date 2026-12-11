@@ -1,12 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+	<TargetFrameworks>netstandard2.0;net472;net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
+
+  <!-- .NET Framework and .NET Standard: what they lack of .NET's, of System.Memory and Meziantou.Polyfill -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net472'">
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="Meziantou.Polyfill" Version="1.0.174">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 
   <!-- SharpMediaFoundationInterop 0.4.0 brings ICodecAPI support, and SharpMP4 0.5.0 the SharpH265 fixes MV-HEVC parsing needs -->
   <ItemGroup>

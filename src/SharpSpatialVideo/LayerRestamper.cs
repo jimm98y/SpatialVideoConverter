@@ -195,21 +195,21 @@ namespace SharpSpatialVideo
         }
 
         /// <summary>True when the NAL unit is a coded slice rather than a parameter set or message.</summary>
-        public static bool IsSlice(ArraySegment<byte> nalu)
+        public static bool IsSlice(ReadOnlySpan<byte> nalu)
         {
             uint type = (uint)((nalu[0] >> 1) & 0x3F);
             return type <= 21 && !(type > 9 && type < 16);
         }
 
         /// <summary>True when the NAL unit starts a random access point.</summary>
-        public static bool IsIrap(ArraySegment<byte> nalu)
+        public static bool IsIrap(ReadOnlySpan<byte> nalu)
         {
             uint type = (uint)((nalu[0] >> 1) & 0x3F);
             return type >= 16 && type <= 23;
         }
 
         /// <summary>True when the NAL unit carries a parameter set.</summary>
-        public static bool IsParameterSet(ArraySegment<byte> nalu)
+        public static bool IsParameterSet(ReadOnlySpan<byte> nalu)
         {
             uint type = (uint)((nalu[0] >> 1) & 0x3F);
             return type is 32 or 33 or 34;

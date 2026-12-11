@@ -140,7 +140,7 @@ namespace SharpSpatialVideo
                 if (extra != null)
                     foreach (var nalu in extra)
                         if (nalu.BeforeBasePicture)
-                            accessUnit.BaseNalus.Add(nalu.Data);
+                            accessUnit.BaseNalus.Add(new ArraySegment<byte>(nalu.Data));
 
                 foreach (var nalu in source.Nalus)
                     if (nalu.IsSlice)
@@ -150,7 +150,7 @@ namespace SharpSpatialVideo
                 if (extra != null)
                     foreach (var nalu in extra)
                         if (!nalu.BeforeBasePicture)
-                            accessUnit.LayerNalus.Add(nalu.Data);
+                            accessUnit.LayerNalus.Add(new ArraySegment<byte>(nalu.Data));
 
                 if (carried.SliceHeaders.TryGetValue(source.Index, out var header))
                 {

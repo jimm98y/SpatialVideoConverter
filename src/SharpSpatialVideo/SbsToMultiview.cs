@@ -472,7 +472,7 @@ namespace SharpSpatialVideo
                     // The base view is already layer 0, so its slices go through as they are.
                     foreach (var nalu in basePicture)
                     {
-                        accessUnit.BaseNalus.Add(nalu);
+                        accessUnit.BaseNalus.Add(new ArraySegment<byte>(nalu));
                         baseBytes += nalu.Length;
                     }
 
@@ -480,7 +480,7 @@ namespace SharpSpatialVideo
                     {
                         // The dependent encoder's own picture order count is kept, and already
                         // agrees with the base encoder's: the two share a fixed key frame spacing.
-                        var restamped = restamper.ToLayerOne(nalu, MultiviewBuilder.LayerPpsId, layerOne);
+                        var restamped = restamper.ToLayerOne(new ArraySegment<byte>(nalu), MultiviewBuilder.LayerPpsId, layerOne);
 
                         accessUnit.LayerNalus.Add(restamped);
                         dependentBytes += restamped.Count;
@@ -521,8 +521,8 @@ namespace SharpSpatialVideo
 
             for (int i = 0; i < count; i++)
             {
-                var b = baseParser.ParseSlice(new Nalu { Data = baseView.Read(i)[0] });
-                var d = dependentParser.ParseSlice(new Nalu { Data = dependentView.Read(i)[0] });
+                var b = baseParser.ParseSlice(new Nalu { Data = new ArraySegment<byte>(baseView.Read(i)[0]) });
+                var d = dependentParser.ParseSlice(new Nalu { Data = new ArraySegment<byte>(dependentView.Read(i)[0]) });
                 int basePoc = baseParser.DerivePoc(b);
                 int dependentPoc = dependentParser.DerivePoc(d);
 
@@ -551,7 +551,7 @@ namespace SharpSpatialVideo
                     var picture = view.Read(index);
                     return new MuxPicture
                     {
-                        Nalu = picture[0],
+                        Nalu = new ArraySegment<byte>(picture[0]),
                         Poc = index,
                         IsRandomAccessPoint = picture.Any(nalu => LayerRestamper.IsIrap(nalu)),
                         Duration = (int)track.FpsDenom,

@@ -155,7 +155,7 @@ namespace SharpSpatialVideo
         /// <summary>Adds what one NAL unit carries, if it is one of these, to what has been read.</summary>
         public static void ReadInto(ArraySegment<byte> nalu, Content content)
         {
-            if (((nalu[0] >> 1) & 0x3F) != H265NALTypes.PREFIX_SEI_NUT)
+            if (((nalu.AsSpan()[0] >> 1) & 0x3F) != H265NALTypes.PREFIX_SEI_NUT)
                 return;
 
             var rbsp = MvHevcParser.ToRbsp(nalu, nalu.Count);

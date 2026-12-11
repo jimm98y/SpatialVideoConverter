@@ -47,9 +47,9 @@ namespace SharpSpatialVideo
         /// <summary>Where this unit lies in the file, for a caller that reads it again later.</summary>
         public long Offset { get; set; }
 
-        public uint Type => (uint)((Data[0] >> 1) & 0x3F);
-        public uint LayerId => (uint)(((Data[0] & 1) << 5) | (Data[1] >> 3));
-        public uint TemporalId => (uint)((Data[1] & 0x07) - 1);
+        public uint Type => (uint)((Data.AsSpan()[0] >> 1) & 0x3F);
+        public uint LayerId => (uint)(((Data.AsSpan()[0] & 1) << 5) | (Data.AsSpan()[1] >> 3));
+        public uint TemporalId => (uint)((Data.AsSpan()[1] & 0x07) - 1);
 
         /// <summary>VCL NAL unit, i.e. a coded slice segment.</summary>
         public bool IsSlice => Type <= 31;

@@ -18,11 +18,13 @@ Built on:
 1. [SharpMP4](https://github.com/jimm98y/SharpMP4) - reading and writing the MP4 and QuickTime files, and parsing the H.265 stream
 1. [SharpMediaFoundationInterop](https://github.com/jimm98y/SharpMediaFoundationInterop) - the HEVC decoders and encoders, and the GUI's player
 
-The library and the command line target .NET 11. `split` and `mvmux` run on Windows, macOS and
-Linux, as they decode nothing. `sbs` and `sbs2mv` use the HEVC codecs the system has: Media
-Foundation's on Windows 10 1809 or later, VideoToolbox's on macOS 11 or later, GStreamer's on Linux
-(x265 and libav, or VA-API's); `SpatialVideoCommands.CanTranscode` says whether they are there. The
-GUI is WPF, and Windows only.
+The library targets .NET Standard 2.0, .NET Framework 4.7.2, .NET 10 and .NET 11; the command line
+.NET 11. `split` and `mvmux` run on Windows, macOS and Linux, as they decode nothing. `sbs` and
+`sbs2mv` use the HEVC codecs the system has: Media Foundation's on Windows 10 1809 or later,
+VideoToolbox's on macOS 11 or later, GStreamer's on Linux (x265 and libav, or VA-API's). Of .NET
+Standard 2.0 and .NET Framework 4.7.2 they have Media Foundation's alone, as SharpMediaFoundationInterop
+does there. `SpatialVideoCommands.CanTranscode` says whether the codecs are there. The GUI is WPF,
+and Windows only.
 
 [How it works](HOW-IT-WORKS.md) explains what each command does to the video, and what the GUI does to
 play it.
