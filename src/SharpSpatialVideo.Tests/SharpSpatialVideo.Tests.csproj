@@ -20,4 +20,9 @@
     <ProjectReference Include="..\SharpSpatialVideo\SharpSpatialVideo.csproj" />
   </ItemGroup>
 
+  <!-- the spatial video the tests convert, unless SHARPSPATIAL_SAMPLE names another -->
+  <ItemGroup>
+    <None Include="IMG_9792.MOV" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

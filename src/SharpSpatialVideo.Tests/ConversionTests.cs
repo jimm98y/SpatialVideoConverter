@@ -24,9 +24,9 @@ namespace SharpSpatialVideo.Tests;
 /// <summary>
 /// The four conversions, each checked against what ffmpeg decodes rather than against itself.
 ///
-/// These need a spatial video to work on - SHARPSPATIAL_SAMPLE, or an iPhone recording at
-/// C:\Temp\IMG_7881.MOV - and an ffmpeg built with MV-HEVC support to check against. Without
-/// either they are skipped rather than failed, because neither can be checked into the repository.
+/// These work on a spatial video - IMG_9792.MOV, an iPhone 15 Pro Max recording checked in beside
+/// them, or the one SHARPSPATIAL_SAMPLE names - and need an ffmpeg built with MV-HEVC support to
+/// check against. Without ffmpeg they are skipped rather than failed, as it is not in the repository.
 /// </summary>
 [TestClass]
 public class ConversionTests
@@ -47,9 +47,13 @@ public class ConversionTests
     public static void Prepare(TestContext context)
     {
         _sample = Environment.GetEnvironmentVariable("SHARPSPATIAL_SAMPLE")
-            ?? @"C:\Temp\IMG_7881.MOV";
+            ?? Path.Combine(AppContext.BaseDirectory, "IMG_9792.MOV");
 
+        // emptied at the start of each run: what the tests write is shared within a run, but a run of another sample
+        // must not find the last one's
         _work = Path.Combine(Path.GetTempPath(), "SharpSpatialVideo.Tests");
+        if (Directory.Exists(_work))
+            Directory.Delete(_work, recursive: true);
         Directory.CreateDirectory(_work);
     }
 

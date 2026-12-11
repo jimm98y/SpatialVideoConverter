@@ -40,11 +40,11 @@ and returns what it did as lines of text with an exit code:
 ```cs
 using SharpSpatialVideo;
 
-var result = SpatialVideoCommands.Split("IMG_7881.MOV", "eyes");
+var result = SpatialVideoCommands.Split("IMG_9792.MOV", "eyes");
 Console.WriteLine(result);
 
 if (SpatialVideoCommands.CanTranscode)
-    SpatialVideoCommands.Sbs("IMG_7881.MOV", "IMG_7881_sbs.mp4", new SbsOptions { Bitrate = 30_000_000 });
+    SpatialVideoCommands.Sbs("IMG_9792.MOV", "IMG_9792_sbs.mp4", new SbsOptions { Bitrate = 30_000_000 });
 ```
 
 The repository is three projects:
@@ -66,13 +66,14 @@ Each conversion is checked against what ffmpeg decodes, not against itself. Wind
 MV-HEVC decoder, so ffmpeg is the only independent answer to what the dependent view holds. The
 tests need:
 
-- a spatial video: `SHARPSPATIAL_SAMPLE`, or an iPhone recording at `C:\Temp\IMG_7881.MOV`;
+- a spatial video: `IMG_9792.MOV`, an iPhone 15 Pro Max recording in the test project, or the one
+  `SHARPSPATIAL_SAMPLE` names;
 - an ffmpeg built with MV-HEVC support (7.1 or later): `SHARPSPATIAL_FFMPEG`, then `PATH`, then a
   build unpacked into the Downloads folder (`ffmpeg`, `<folder>/ffmpeg` or `<folder>/bin/ffmpeg`,
   newest first), on any OS. One without MV-HEVC support, such as an older system ffmpeg, is passed
   over.
 
-Without either they report inconclusive rather than pass, since neither can be checked in.
+Without ffmpeg they report inconclusive rather than pass, since it is not in the repository.
 
 ```
 dotnet test src\SharpSpatialVideo.Tests
