@@ -247,7 +247,7 @@ namespace SharpSpatialVideo
                 basePicture.OutputNalType = baseSlice.IsIdr && Pictures.Count > 0
                     ? H265NALTypes.CRA_NUT
                     : baseSlice.Type;
-                CollectUsedReferences(parsedBase, poc, 0, basePicture);
+                CollectUsedReferences(parsedBase, _parser.Context.SeqParameterSetRbsp, poc, 0, basePicture);
                 Pictures.Add(basePicture);
 
                 if (depSlice == null || baseViewOnly)
@@ -260,7 +260,7 @@ namespace SharpSpatialVideo
                 // The dependent view predicts from the base view, so it can no longer be an IRAP at
                 // all: a key frame there becomes an ordinary trailing picture, whichever kind it was.
                 depPicture.OutputNalType = depSlice.IsIrap ? 1u : depSlice.Type;
-                CollectUsedReferences(parsedDep, poc, 1, depPicture);
+                CollectUsedReferences(parsedDep, _parser.Context.SeqParameterSetRbsp, poc, 1, depPicture);
 
                 // In the source the inter-layer picture is always a candidate, but only some
                 // pictures select it; the rest truncate it away via num_ref_idx. Only name it
@@ -464,28 +464,102 @@ namespace SharpSpatialVideo
                 modification.ListEntryL1.Any(e => (int)e == usedShortTermCount);
         }
 
-        /// <summary>Maps the source short-term reference set onto the doubled picture order count.</summary>
-        private static void CollectUsedReferences(ParsedSlice slice, int poc, int slot, OutputPicture picture)
+        /// <summary>
+        /// Maps the source short-term reference set onto the doubled picture order count: the slice's own, or the one of
+        /// the sequence parameter set it names - as the system encoders' streams do, VideoToolbox's among them.
+        /// </summary>
+        private static void CollectUsedReferences(ParsedSlice slice, SeqParameterSetRbsp sps, int poc, int slot, OutputPicture picture)
         {
-            var rps = slice.Header.StRefPicSet;
-            if (rps == null || slice.Header.ShortTermRefPicSetSpsFlag != 0)
+            var header = slice.Header;
+            var sets = sps?.StRefPicSet;
+            int setCount = (int)(sps?.NumShortTermRefPicSets ?? 0);
+            ReferenceDeltas deltas;
+            if (header.ShortTermRefPicSetSpsFlag != 0)
+            {
+                int index = (int)header.ShortTermRefPicSetIdx;
+                if (sets == null || index >= setCount)
+                    return;
+                deltas = Deltas(sets, index, sets[index]);
+            }
+            else if (header.StRefPicSet != null)
+                deltas = Deltas(sets, setCount, header.StRefPicSet);
+            else
                 return;
 
-            long delta = 0;
-            for (int i = 0; i < (int)rps.NumNegativePics; i++)
+            for (int i = 0; i < deltas.S0.Count; i++)
+                if (deltas.UsedS0[i])
+                    picture.UsedShortTerm.Add((int)((poc + deltas.S0[i]) * PocScale + slot));
+            for (int i = 0; i < deltas.S1.Count; i++)
+                if (deltas.UsedS1[i])
+                    picture.UsedShortTerm.Add((int)((poc + deltas.S1[i]) * PocScale + slot));
+        }
+
+        /// <summary>A short-term reference set's picture order count deltas, before (S0) and after (S1) the picture.</summary>
+        private sealed class ReferenceDeltas
+        {
+            public readonly List<int> S0 = new List<int>(), S1 = new List<int>();
+            public readonly List<bool> UsedS0 = new List<bool>(), UsedS1 = new List<bool>();
+        }
+
+        /// <summary>
+        /// The deltas of the set of index <paramref name="index"/> - the slice's own where it is the number of the sequence
+        /// parameter set's - as H.265 7.4.8 derives them: listed, or predicted from an earlier set of the sequence's.
+        /// </summary>
+        private static ReferenceDeltas Deltas(StRefPicSet[] sets, int index, StRefPicSet rps)
+        {
+            var result = new ReferenceDeltas();
+            if (index != 0 && rps.InterRefPicSetPredictionFlag != 0)
             {
-                delta -= (long)(rps.DeltaPocS0Minus1[i] + 1);
-                if (rps.UsedByCurrPicS0Flag[i] != 0)
-                    picture.UsedShortTerm.Add((int)((poc + delta) * PocScale + slot));
+                // RefRpsIdx: delta_idx_minus1 is read in a slice's own set alone, and 0 elsewhere
+                int refIndex = index - ((int)rps.DeltaIdxMinus1 + 1);
+                var r = Deltas(sets, refIndex, sets[refIndex]);
+                int deltaRps = (1 - 2 * rps.DeltaRpsSign) * (int)(rps.AbsDeltaRpsMinus1 + 1);
+                int count = r.S0.Count + r.S1.Count;
+                // use_delta_flag is read only where used_by_curr_pic_flag is 0: inferred 1 otherwise
+                bool Use(int j) => rps.UsedByCurrPicFlag[j] != 0 || (rps.UseDeltaFlag != null && rps.UseDeltaFlag[j] != 0);
+                bool Used(int j) => rps.UsedByCurrPicFlag[j] != 0;
+
+                for (int j = r.S1.Count - 1; j >= 0; j--)
+                {
+                    int d = r.S1[j] + deltaRps;
+                    if (d < 0 && Use(r.S0.Count + j)) { result.S0.Add(d); result.UsedS0.Add(Used(r.S0.Count + j)); }
+                }
+                if (deltaRps < 0 && Use(count)) { result.S0.Add(deltaRps); result.UsedS0.Add(Used(count)); }
+                for (int j = 0; j < r.S0.Count; j++)
+                {
+                    int d = r.S0[j] + deltaRps;
+                    if (d < 0 && Use(j)) { result.S0.Add(d); result.UsedS0.Add(Used(j)); }
+                }
+
+                for (int j = r.S0.Count - 1; j >= 0; j--)
+                {
+                    int d = r.S0[j] + deltaRps;
+                    if (d > 0 && Use(j)) { result.S1.Add(d); result.UsedS1.Add(Used(j)); }
+                }
+                if (deltaRps > 0 && Use(count)) { result.S1.Add(deltaRps); result.UsedS1.Add(Used(count)); }
+                for (int j = 0; j < r.S1.Count; j++)
+                {
+                    int d = r.S1[j] + deltaRps;
+                    if (d > 0 && Use(r.S0.Count + j)) { result.S1.Add(d); result.UsedS1.Add(Used(r.S0.Count + j)); }
+                }
+                return result;
             }
 
+            int delta = 0;
+            for (int i = 0; i < (int)rps.NumNegativePics; i++)
+            {
+                delta -= (int)(rps.DeltaPocS0Minus1[i] + 1);
+                result.S0.Add(delta);
+                result.UsedS0.Add(rps.UsedByCurrPicS0Flag[i] != 0);
+            }
             delta = 0;
             for (int i = 0; i < (int)rps.NumPositivePics; i++)
             {
-                delta += (long)(rps.DeltaPocS1Minus1[i] + 1);
-                if (rps.UsedByCurrPicS1Flag[i] != 0)
-                    picture.UsedShortTerm.Add((int)((poc + delta) * PocScale + slot));
+                delta += (int)(rps.DeltaPocS1Minus1[i] + 1);
+                result.S1.Add(delta);
+                result.UsedS1.Add(rps.UsedByCurrPicS1Flag[i] != 0);
             }
+            return result;
         }
 
         /// <summary>
@@ -769,7 +843,10 @@ namespace SharpSpatialVideo
                 .OrderBy(p => p)
                 .ToList();
 
-            var rps = new StRefPicSet(0)
+            // A slice's own set is of the index num_short_term_ref_pic_sets: of index 0 the writer leaves out its
+            // inter_ref_pic_set_prediction_flag, which a decoder reads wherever the SPS has sets of its own (as the system
+            // encoders' streams do), and every field after it a bit out
+            var rps = new StRefPicSet(_writer.Context.SeqParameterSetRbsp.NumShortTermRefPicSets)
             {
                 InterRefPicSetPredictionFlag = 0,
                 NumNegativePics = (ulong)negatives.Count,

@@ -143,7 +143,8 @@ namespace SharpSpatialVideo
                 savedSpsFlag = header.ShortTermRefPicSetSpsFlag;
 
                 header.ShortTermRefPicSetSpsFlag = 0;
-                header.StRefPicSet = new StRefPicSet(0)
+                // of the index num_short_term_ref_pic_sets, as a slice's own set is: see SingleLayerRewriter.ApplyReferenceSet
+                header.StRefPicSet = new StRefPicSet(context.SeqParameterSetRbsp.NumShortTermRefPicSets)
                 {
                     InterRefPicSetPredictionFlag = 0,
                     NumNegativePics = 0,
